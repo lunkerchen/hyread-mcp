@@ -5,7 +5,16 @@ set -euo pipefail
 MCP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV_DIR="$MCP_DIR/.venv"
 CAMOUFOX_VER="152.0.4-beta.28"
-CAMOUFOX_ZIP_URL="https://github.com/daijro/camoufox/releases/download/v${CAMOUFOX_VER}/camoufox-${CAMOUFOX_VER}-mac.arm64.zip"
+
+# detect macOS architecture (Apple Silicon vs Intel)
+case "$(uname -m)" in
+  arm64)  CAMOUFOX_ARCH="arm64" ;;
+  x86_64) CAMOUFOX_ARCH="x86_64" ;;
+  *) echo "❌ 不支援的架構: $(uname -m)（僅支援 macOS arm64 / x86_64）"; exit 1 ;;
+esac
+CAMOUFOX_ZIP_URL="https://github.com/daijro/camoufox/releases/download/v${CAMOUFOX_VER}/camoufox-${CAMOUFOX_VER}-mac.${CAMOUFOX_ARCH}.zip"
+
+echo "==> 偵測架構: ${CAMOUFOX_ARCH}"
 
 echo "==> 1/4 Creating venv"
 uv venv "$VENV_DIR" --python 3.12 2>/dev/null || python3 -m venv "$VENV_DIR"
