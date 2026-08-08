@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# hyread-mcp installer — sets up the MCP server for Hermes Agent.
+set -euo pipefail
+
+MCP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VENV_DIR="$MCP_DIR/.venv"
+CAMOUFOX_VER="152.0.4-beta.28"
+CAMOUFOX_ZIP_URL="https://github.com/daijro/camoufox/releases/download/v${CAMOUFOX_VER}/camoufox-${CAMOUFOX_VER}-mac.arm64.zip"
+
+echo "==> 1/4 Creating venv"
+uv venv "$VENV_DIR" --python 3.12 2>/dev/null || python3 -m venv "$VENV_DIR"
+
+echo "==> 2/4 Installing dependencies"
+uv pip install --python "$VENV_DIR/bin/python" -r "$MCP_DIR/requirements.txt" 2>/dev/null \
+  || "$VENV_DIR/bin/pip" install -r "$MCP_DIR/requirements.txt"
+
+echo "==> 3/4 Downloading Camoufox browser ($CAMOUFOX_VER, ~300MB)"
+CAMOUFOX_CACHE="$HOME/Library/Caches/camoufox"
+VDIR="$CAMOUFOX_CACHE/browsers/official/${CAMOUFOX_VER}-00000000"
+if [ ! -d "$VDIR/Camoufox.app" ]; then
+  mkdir -p "$VDIR"
+  TMP_ZIP="$(mktemp -d)/camoufox.zip"
+  curl -sL -o "$TMP_ZIP" "$CAMOUFOX_ZIP_URL"
+  unzip -q -o "$TMP_ZIP" -d "$VDIR"
+  rm -f "$TMP_ZIP"
+  echo '{"version":"152.0.4","build":"beta.28","prerelease":true,"asset_id":0,"asset_size":0,"asset_updated_at":"","sha256":"00000000","created_at":""}' > "$VDIR/version.json"
+  # point the active-version config at this install
+  mkdir -p "$CAMOUFOX_CACHE"
+  echo "{\"active_version\": \"browsers/official/${CAMOUFOX_VER}-00000000\"}" > "$CAMOUFOX_CACHE/config.json"
+else
+  echo "    already installed"
+fi
+
+echo "==> 4/4 Registering MCP server with Hermes"
+yes | hermes mcp add hyread --command "$VENV_DIR/bin/python" --args "$MCP_DIR/server.py" 2>/dev/null || true
+hermes config set mcp_servers.hyread.timeout 900 >/dev/null 2>&1 || true
+hermes config set mcp_servers.hyread.connect_timeout 60 >/dev/null 2>&1 || true
+
+echo ""
+echo "✅ Done. Restart your Hermes session, then try: 查《書名》HyRead 哪幾間圖書館有"
