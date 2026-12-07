@@ -54,7 +54,7 @@ cd hyread-mcp
 ./install.sh
 ```
 
-The script: creates a venv → installs deps → downloads the Camoufox browser (~300MB) → registers the `hyread` MCP server with Hermes.
+The script: creates a venv → installs deps → downloads the Camoufox browser (~1.3GB) → registers the `hyread` MCP server with Hermes.
 
 **Restart your Hermes session**, then:
 

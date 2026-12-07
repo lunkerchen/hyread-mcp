@@ -54,7 +54,7 @@ cd hyread-mcp
 ./install.sh
 ```
 
-腳本會（自動偵測 arm64 / x86_64）：建 venv → 安裝依賴 → 下載 Camoufox 瀏覽器（約 300MB）→ 註冊 `hyread` MCP server 到 Hermes。
+腳本會（自動偵測 arm64 / x86_64）：建 venv → 安裝依賴 → 下載 Camoufox 瀏覽器（約 1.3GB）→ 註冊 `hyread` MCP server 到 Hermes。
 
 **重啟 Hermes session**，然後直接說：
 

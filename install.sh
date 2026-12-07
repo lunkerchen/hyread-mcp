@@ -4,7 +4,7 @@ set -euo pipefail
 
 MCP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV_DIR="$MCP_DIR/.venv"
-CAMOUFOX_VER="152.0.4-beta.28"
+CAMOUFOX_VER="158.0.1-beta.41"  # 與 requirements.txt 鎖定的 playwright 一起實測過的版本
 
 # detect macOS architecture (Apple Silicon vs Intel)
 case "$(uname -m)" in
@@ -23,16 +23,16 @@ echo "==> 2/4 Installing dependencies"
 uv pip install --python "$VENV_DIR/bin/python" -r "$MCP_DIR/requirements.txt" 2>/dev/null \
   || "$VENV_DIR/bin/pip" install -r "$MCP_DIR/requirements.txt"
 
-echo "==> 3/4 Downloading Camoufox browser ($CAMOUFOX_VER, ~300MB)"
+echo "==> 3/4 Downloading Camoufox browser ($CAMOUFOX_VER, ~1.3GB)"
 CAMOUFOX_CACHE="$HOME/Library/Caches/camoufox"
 VDIR="$CAMOUFOX_CACHE/browsers/official/${CAMOUFOX_VER}-00000000"
 if [ ! -d "$VDIR/Camoufox.app" ]; then
   mkdir -p "$VDIR"
   TMP_ZIP="$(mktemp -d)/camoufox.zip"
-  curl -fsSL --retry 3 --connect-timeout 15 --max-time 1800 -o "$TMP_ZIP" "$CAMOUFOX_ZIP_URL"
+  curl -fsSL --retry 3 --connect-timeout 15 --max-time 3600 -o "$TMP_ZIP" "$CAMOUFOX_ZIP_URL"
   unzip -q -o "$TMP_ZIP" -d "$VDIR"
   rm -f "$TMP_ZIP"
-  echo '{"version":"152.0.4","build":"beta.28","prerelease":true,"asset_id":0,"asset_size":0,"asset_updated_at":"","sha256":"00000000","created_at":""}' > "$VDIR/version.json"
+  echo "{\"version\":\"${CAMOUFOX_VER%%-*}\",\"build\":\"${CAMOUFOX_VER#*-}\",\"prerelease\":false,\"asset_id\":0,\"asset_size\":0,\"asset_updated_at\":\"\",\"sha256\":\"00000000\",\"created_at\":\"\"}" > "$VDIR/version.json"
   # point the active-version config at this install
   mkdir -p "$CAMOUFOX_CACHE"
   echo "{\"active_version\": \"browsers/official/${CAMOUFOX_VER}-00000000\"}" > "$CAMOUFOX_CACHE/config.json"
