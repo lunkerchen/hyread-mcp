@@ -15,8 +15,8 @@ HyRead（凌網）是台灣公共圖書館電子書平台的事實標準，但**
 
 | 功能 | 說明 |
 |------|------|
-| 🏛️ **30 館一次查詢** | `hyread_search` 對 HyRead One 注入 29 公共圖書館 + 電子書店（伺服器上限 30），約 20 秒 |
-| 🔭 **全台 42 站掃描** | `hyread_search_all_libraries` 串行拜訪每個圖書館子網域（避免限流），約 6-8 分鐘 |
+| 🏛️ **30 館一次查詢** | `hyread_search` 對 HyRead One 注入 29 公共圖書館 + 電子書店（伺服器上限 30），約 3-5 秒 |
+| 🔭 **全台 42 站掃描** | `hyread_search_all_libraries` 串行拜訪每個圖書館子網域（避免限流），約 2-3 分鐘 |
 | 📖 **書籍詳情** | `hyread_book_detail` 回傳各館可借狀態（可借閱/借出） |
 | 🛡️ **Cloudflare 免疫** | 使用 [Camoufox](https://github.com/daijro/camoufox)（反偵測 Firefox）— headless、免權限、無視窗 |
 | 🪶 **零基礎設施** | 本地 stdio 執行；無伺服器、無 API key、零成本 |
@@ -82,8 +82,8 @@ cd hyread-mcp
 
 | 你問 | 背後呼叫 | 回傳 |
 |------|---------|------|
-| 「查《AI 2041》全台哪幾間圖書館有」 | `hyread_search("AI 2041")` | 書單（含館藏連結），~20 秒 |
-| 「查《原子習慣》所有 42 站完整分布」 | `hyread_search_all_libraries("原子習慣")` | 逐站命中/未命中清單，~6-8 分鐘 |
+| 「查《AI 2041》全台哪幾間圖書館有」 | `hyread_search("AI 2041")` | 書單（含館藏連結），~3-5 秒 |
+| 「查《原子習慣》所有 42 站完整分布」 | `hyread_search_all_libraries("原子習慣")` | 逐站命中/未命中清單，~2-3 分鐘 |
 | 「這本書台北市立圖書館可借嗎」 | `hyread_book_detail(<館內連結>)` | 可借閱/借出狀態 |
 
 實測輸出範例（`hyread_search_all_libraries("AI 2041")`）：
@@ -100,9 +100,9 @@ HAVE: 臺北市立圖書館 -> ['AI 2041:預見10個未來新世界']
 
 | 工具 | 說明 | 延遲 |
 |------|------|------|
-| `hyread_search(keyword, max_results=20)` | 30 館一次查詢（29 公共 + 電子書店） | ~20 秒 |
-| `hyread_search_all_libraries(keyword, max_results=3)` | 全台 42 站串行掃描 | ~6-8 分鐘 |
-| `hyread_book_detail(url)` | 書目資料 + 各館可借狀態 | ~5 秒 |
+| `hyread_search(keyword, max_results=20)` | 30 館一次查詢（29 公共 + 電子書店） | ~3-5 秒 |
+| `hyread_search_all_libraries(keyword, max_results=3)` | 全台 42 站串行掃描 | ~2-3 分鐘 |
+| `hyread_book_detail(url)` | 書目資料 + 各館可借狀態 | ~3 秒 |
 | `hyread_session_status()` | Cloudflare 放行狀態檢查 | ~3 秒 |
 
 ## 疑難排解
@@ -112,15 +112,18 @@ HAVE: 臺北市立圖書館 -> ['AI 2041:預見10個未來新世界']
 | 結果 `cf_blocked: true` | Cloudflare 對該 IP 給了互動式驗證 | 稍等 5-10 分鐘再試（Camoufox 通常自動過）；持續發生表示 IP 被標記，換網路或等冷卻 |
 | `hyread_search` 回 0 筆 | 30 館中真的沒有，或伺服器暫時拒絕 | 改跑 `hyread_search_all_libraries` 確認 |
 | 全台掃描有 `error: ... Timeout` | 單館主機慢/離線 | 重試該館（錯誤訊息含館名） |
+| 全台掃描有 `error: result list not loaded` | 該館回了總筆數但清單沒載入（已自動重載一次） | 重跑一次；這不代表館內沒有 |
+| 全台掃描有 `error: skipped: Cloudflare blocking` | 連續 3 站被 Cloudflare 擋下，其餘站點略過 | 等冷卻或換網路後重跑 |
 | `ModuleNotFoundError` | 用了系統 python 而非 venv | 確認 MCP config 的 command 指向 `.venv/bin/python` |
-| 搜尋很慢 | Camoufox 首次啟動 + 30 館查詢本身要時間 | 首次約 30 秒，之後 profile 熱了會快一些 |
+| 搜尋很慢 | Camoufox 首次啟動 + 30 館查詢本身要時間 | 首次約 10-20 秒（啟動瀏覽器），之後每次查詢 3-5 秒 |
 
 ## 專案結構
 
 ```
 hyread-mcp/
 ├── server.py          # MCP server（FastMCP + Camoufox）
-├── libids.json        # 41 館名稱 → libid 對照（從官方 modal dump）
+├── libids.json        # 41 館名稱 → libid 對照（從官方 modal dump）；順序即優先序，前 29 間進統合查詢
+├── test_server.py     # 解析與網址檢查的自我檢查（python test_server.py，不連網）
 ├── install.sh         # 一鍵安裝（venv + Camoufox + MCP 註冊，自動偵測架構）
 ├── requirements.txt
 ├── README.md          # 本檔（繁體中文）
@@ -129,7 +132,7 @@ hyread-mcp/
 
 ## 注意事項與使用倫理
 
-- **伺服器上限**：HyRead 每次查詢最多 30 館；其餘 11 間鄉鎮圖書館只能透過 `hyread_search_all_libraries` 查。
+- **伺服器上限**：HyRead 每次查詢最多 30 館；其餘 12 間鄉鎮圖書館只能透過 `hyread_search_all_libraries` 查。
 - **選館是 session 級**：腳本每次搜尋前重新注入 30 館清單。
 - **借閱/預約**仍需要在各館網站用借書證登入（MCP 暴露館藏，不碰帳號）。
 - **請合理使用**：本工具僅供個人查詢館藏。請勿用於大量抓取、批次掃描全館藏、或任何可能影響 HyRead 服務的行為；HyRead 平台有 Cloudflare 保護自有其理由，保持低頻、禮貌的使用頻率。

@@ -15,8 +15,8 @@ HyRead (凌網) runs the e-book platform used by virtually every public library 
 
 | Feature | Description |
 |---------|-------------|
-| 🏛️ **30-lib one-shot search** | `hyread_search` queries HyRead One with 29 public libraries + the store injected (server cap = 30), ~20s |
-| 🔭 **Full 42-site scan** | `hyread_search_all_libraries` visits every configured library subdomain serially (throttle-safe), ~6-8 min |
+| 🏛️ **30-lib one-shot search** | `hyread_search` queries HyRead One with 29 public libraries + the store injected (server cap = 30), ~3-5s |
+| 🔭 **Full 42-site scan** | `hyread_search_all_libraries` visits every configured library subdomain serially (throttle-safe), ~2-3 min |
 | 📖 **Book details** | `hyread_book_detail` returns availability status (可借閱/借出) per library |
 | 🛡️ **Cloudflare-proof** | Uses [Camoufox](https://github.com/daijro/camoufox) (anti-detection Firefox) — headless, no permissions, no visible windows |
 | 🪶 **Zero infrastructure** | Runs locally via stdio; no server, no API keys, no cost |
@@ -80,9 +80,9 @@ The script: creates a venv → installs deps → downloads the Camoufox browser 
 
 | Tool | Description | Latency |
 |------|-------------|---------|
-| `hyread_search(keyword)` | One-shot search across 30 libraries (29 public + store) | ~20s |
-| `hyread_search_all_libraries(keyword)` | Serial scan of all 42 configured catalog sites | ~6-8 min |
-| `hyread_book_detail(url)` | Book metadata + per-library availability | ~5s |
+| `hyread_search(keyword)` | One-shot search across 30 libraries (29 public + store) | ~3-5s |
+| `hyread_search_all_libraries(keyword)` | Serial scan of all 42 configured catalog sites | ~2-3 min |
+| `hyread_book_detail(url)` | Book metadata + per-library availability | ~3s |
 | `hyread_session_status()` | Cloudflare clearance health check | ~3s |
 
 ## Project Structure
@@ -99,7 +99,7 @@ hyread-mcp/
 
 ## Notes & Caveats
 
-- **Server cap**: HyRead accepts at most 30 libraries per query; the remaining 11 rural township libraries are only reachable via `hyread_search_all_libraries`.
+- **Server cap**: HyRead accepts at most 30 libraries per query; the remaining 12 township libraries are only reachable via `hyread_search_all_libraries`.
 - **Library selection is session-only** — the script re-injects the 30-library list on every search.
 - **Borrowing/booking** still requires logging in at each library's site with a library card (the MCP exposes holdings, not accounts).
 - Camoufox browser cache lives at `~/Library/Caches/camoufox`.
