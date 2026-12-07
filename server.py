@@ -47,12 +47,6 @@ async def _browser():
     return _browser_state[1]
 
 
-async def _page():
-    ctx = await _browser()
-    return ctx.pages[0] if ctx.pages else await ctx.new_page()
-
-
-
 async def _open(page, url: str, wait_ms: int = 2500, challenge_timeout_ms: int = 30000) -> str:
     """開頁；遇 Cloudflare 受管挑戰時等 Camoufox 自動通過（實測約 10 秒）。"""
     try:
@@ -135,57 +129,61 @@ async def _sync_mylibs(page, libids: dict) -> None:
 @mcp.tool()
 async def hyread_search(keyword: str, max_results: int = 20) -> dict:
     """搜尋 HyRead One 統合入口（29 公共館 + 電子書店一次查詢）。回傳書籍清單。"""
-    page = await _page()
-    html = await _open(page, BASE_URL + "/")
+    ctx = await _browser()
+    page = await ctx.new_page()
     try:
-        await page.wait_for_selector(".libraryChoose ul", timeout=15000)
-    except Exception:
-        pass
+        html = await _open(page, BASE_URL + "/")
+        try:
+            await page.wait_for_selector(".libraryChoose ul", timeout=15000)
+        except Exception:
+            pass
 
-    # 選館只存在頁面狀態（不持久化）→ 每次搜尋前重建 30 館清單再提交
-    libids = _load_libids()
-    await _sync_mylibs(page, libids)
-    submitted = await page.evaluate("""(payload) => {
-        const spec = payload.spec, keyword = payload.keyword;
-        const ul = document.querySelector('.libraryChoose ul');
-        if (!ul) return false;
-        for (const li of [...ul.querySelectorAll('li.slib')]) li.remove();
-        for (const [name, libid] of Object.entries(spec)) {
-            const li = document.createElement('li');
-            li.className = 'slib';
-            li.setAttribute('libid', libid);
-            const a = document.createElement('a');
-            a.href = 'javascript:;';
-            a.textContent = name;
-            li.appendChild(a);
-            ul.insertBefore(li, ul.querySelector('.addLibrary') || null);
+        # 選館只存在頁面狀態（不持久化）→ 每次搜尋前重建 30 館清單再提交
+        libids = _load_libids()
+        await _sync_mylibs(page, libids)
+        submitted = await page.evaluate("""(payload) => {
+            const spec = payload.spec, keyword = payload.keyword;
+            const ul = document.querySelector('.libraryChoose ul');
+            if (!ul) return false;
+            for (const li of [...ul.querySelectorAll('li.slib')]) li.remove();
+            for (const [name, libid] of Object.entries(spec)) {
+                const li = document.createElement('li');
+                li.className = 'slib';
+                li.setAttribute('libid', libid);
+                const a = document.createElement('a');
+                a.href = 'javascript:;';
+                a.textContent = name;
+                li.appendChild(a);
+                ul.insertBefore(li, ul.querySelector('.addLibrary') || null);
+            }
+            const box = document.querySelector('input[name="keyword"]');
+            if (!box) return false;
+            box.value = keyword;
+            // Camoufox evaluate 在隔離環境，看不到頁面的 searchFormSubmit；點原生按鈕讓 onclick 在頁面環境執行
+            const btn = document.querySelector('button[onclick*="searchFormSubmit"]');
+            if (!btn) return false;
+            btn.click();
+            return true;
+        }""", {"spec": libids, "keyword": keyword})
+        if not submitted:
+            return {"error": "注入查詢館失敗", "cf_blocked": _is_challenged(await _content(page) or html)}
+
+        def on_results(page, html):
+            if _is_challenged(html):
+                return False  # Camoufox 通常自動過，多等一輪
+            return "searchList.jsp" in page.url and ("bookDetail.jsp" in html or "查無" in html or "沒有符合" in html)
+
+        html = await _poll_for(page, on_results, rounds=15, interval_ms=3000)
+        books = _parse_results(html, BASE_URL) if "searchList.jsp" in page.url and not _is_challenged(html) else []
+        return {
+            "keyword": keyword,
+            "count": len(books),
+            "books": books[:max_results],
+            "cf_blocked": _is_challenged(html),
+            "libraries_queried": len(libids),
         }
-        const box = document.querySelector('input[name="keyword"]');
-        if (!box) return false;
-        box.value = keyword;
-        // Camoufox evaluate 在隔離環境，看不到頁面的 searchFormSubmit；點原生按鈕讓 onclick 在頁面環境執行
-        const btn = document.querySelector('button[onclick*="searchFormSubmit"]');
-        if (!btn) return false;
-        btn.click();
-        return true;
-    }""", {"spec": libids, "keyword": keyword})
-    if not submitted:
-        return {"error": "注入查詢館失敗", "cf_blocked": _is_challenged(await _content(page) or html)}
-
-    def on_results(page, html):
-        if _is_challenged(html):
-            return False  # Camoufox 通常自動過，多等一輪
-        return "searchList.jsp" in page.url and ("bookDetail.jsp" in html or "查無" in html or "沒有符合" in html)
-
-    html = await _poll_for(page, on_results, rounds=15, interval_ms=3000)
-    books = _parse_results(html, BASE_URL) if "searchList.jsp" in page.url and not _is_challenged(html) else []
-    return {
-        "keyword": keyword,
-        "count": len(books),
-        "books": books[:max_results],
-        "cf_blocked": _is_challenged(html),
-        "libraries_queried": len(libids),
-    }
+    finally:
+        await page.close()
 
 
 @mcp.tool()
@@ -246,66 +244,74 @@ async def hyread_search_all_libraries(keyword: str, max_results: int = 3) -> dic
 @mcp.tool()
 async def hyread_book_detail(url: str) -> dict:
     """取得書籍詳情：標題、作者、出版社、ISBN、各館可借狀態。"""
-    page = await _page()
-    if url.startswith(BASE_URL):
-        libids = _load_libids()
-        mylibs = next((unquote(c["value"]) for c in await page.context.cookies(BASE_URL) if c["name"] == "mylibs"), "")
-        if set(mylibs.split("#")) != set(libids.values()):
-            await _open(page, BASE_URL + "/")
-            await _sync_mylibs(page, libids)
-    html = await _open(page, url, wait_ms=3000)
-    soup = BeautifulSoup(html, "html.parser")
+    ctx = await _browser()
+    page = await ctx.new_page()
+    try:
+        if url.startswith(BASE_URL):
+            libids = _load_libids()
+            mylibs = next((unquote(c["value"]) for c in await ctx.cookies(BASE_URL) if c["name"] == "mylibs"), "")
+            if set(mylibs.split("#")) != set(libids.values()):
+                await _open(page, BASE_URL + "/")
+                await _sync_mylibs(page, libids)
+        html = await _open(page, url, wait_ms=3000)
+        soup = BeautifulSoup(html, "html.parser")
 
-    def pick(*selectors):
-        for s in selectors:
-            el = soup.select_one(s)
-            if el:
-                return _text(el)
-        return ""
+        def pick(*selectors):
+            for s in selectors:
+                el = soup.select_one(s)
+                if el:
+                    return _text(el)
+            return ""
 
-    # 新版 one.ebook：<li><span>作者：</span> ...</li>
-    fields = {}
-    for li in soup.select("li"):
-        label = _text(li.select_one("span"))
-        if label.endswith("："):
-            fields.setdefault(label.rstrip("："), _text(li)[len(label):].strip())
+        # 新版 one.ebook：<li><span>作者：</span> ...</li>
+        fields = {}
+        for li in soup.select("li"):
+            label = _text(li.select_one("span"))
+            if label.endswith("："):
+                fields.setdefault(label.rstrip("："), _text(li)[len(label):].strip())
 
-    libs = []
-    for tr in soup.select("table.scroltable tr"):
-        tds = tr.select("td")
-        if len(tds) >= 2:
-            link = tr.select_one("a[href*='bookDetail.jsp']")
-            libs.append({"library": _text(tds[0]), "status": _text(tds[1]), "url": link["href"] if link else ""})
-    if not libs:  # 各館子網域頁面沿用舊版啟發式
-        for row in soup.select("tr, [class*='libItem'], [class*='library'], [class*='hold']"):
-            txt = _text(row)
-            if any(k in txt for k in ("可借", "借出", "預約", "館藏")):
-                cells = [_text(c) for c in row.select("td, th")]
-                libs.append({"row": cells or txt[:120]})
-            if len(libs) > 15:
-                break
-    return {
-        "title": pick("h3.name", "h1", ".bookTitle", ".title"),
-        "author": fields.get("作者") or pick(".author", "[class*='author']"),
-        "publisher": fields.get("出版社") or pick(".publisher", "[class*='publisher']"),
-        "published": fields.get("出版日期", ""),
-        "isbn": fields.get("ISBN") or pick(".isbn", "[class*='isbn']"),
-        "url": url,
-        "libraries": libs,
-        "cf_blocked": _is_challenged(html),
-    }
+        libs = []
+        for tr in soup.select("table.scroltable tr"):
+            tds = tr.select("td")
+            if len(tds) >= 2:
+                link = tr.select_one("a[href*='bookDetail.jsp']")
+                libs.append({"library": _text(tds[0]), "status": _text(tds[1]), "url": link["href"] if link else ""})
+        if not libs:  # 各館子網域頁面沿用舊版啟發式
+            for row in soup.select("tr, [class*='libItem'], [class*='library'], [class*='hold']"):
+                txt = _text(row)
+                if any(k in txt for k in ("可借", "借出", "預約", "館藏")):
+                    cells = [_text(c) for c in row.select("td, th")]
+                    libs.append({"row": cells or txt[:120]})
+                if len(libs) > 15:
+                    break
+        return {
+            "title": pick("h3.name", "h1", ".bookTitle", ".title"),
+            "author": fields.get("作者") or pick(".author", "[class*='author']"),
+            "publisher": fields.get("出版社") or pick(".publisher", "[class*='publisher']"),
+            "published": fields.get("出版日期", ""),
+            "isbn": fields.get("ISBN") or pick(".isbn", "[class*='isbn']"),
+            "url": url,
+            "libraries": libs,
+            "cf_blocked": _is_challenged(html),
+        }
+    finally:
+        await page.close()
 
 
 @mcp.tool()
 async def hyread_session_status() -> dict:
     """檢查 MCP 連線狀態：CF 是否放行。"""
-    page = await _page()
-    html = await _open(page, BASE_URL + "/")
-    return {
-        "ok": not _is_challenged(html),
-        "cf_clearance": not _is_challenged(html),
-        "max_libraries": len(LIBRARIES),
-    }
+    ctx = await _browser()
+    page = await ctx.new_page()
+    try:
+        html = await _open(page, BASE_URL + "/")
+        return {
+            "ok": not _is_challenged(html),
+            "cf_clearance": not _is_challenged(html),
+            "max_libraries": len(LIBRARIES),
+        }
+    finally:
+        await page.close()
 
 
 if __name__ == "__main__":
