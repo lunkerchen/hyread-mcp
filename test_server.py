@@ -36,9 +36,13 @@ assert (d["title"], d["author"], d["published"]) == ("書名丁", "某人", "202
 assert d["libraries"] == [{"library": "新北市立圖書館", "status": "可借閱",
                            "url": "https://tphcc.ebook.hyread.com.tw/bookDetail.jsp?id=4"}], d
 
+COVER_FIRST = """<a href="/bookDetail.jsp?id=5"><img alt="封面替代文字"></a>
+<a href="/bookDetail.jsp?id=5"><div class="book-title">書名戊</div></a>"""
+assert server._parse_results(COVER_FIRST, "https://one.ebook.hyread.com.tw")[0]["title"] == "書名戊"  # 書名優先於封面 alt
+
 assert server._hyread_host("https://tpml.ebook.hyread.com.tw/bookDetail.jsp?id=3") == "tpml.ebook.hyread.com.tw"
 for bad in ("https://one.ebook.hyread.com.tw.evil.com/x", "http://one.ebook.hyread.com.tw/x",
-            "file:///etc/passwd", "https://evil.com/?https://one.ebook.hyread.com.tw"):
+            "file:///etc/passwd", "http://[broken/x", "https://[broken/x", "https://evil.com/?https://one.ebook.hyread.com.tw"):
     assert server._hyread_host(bad) is None, bad
 
 assert list(server._load_libids())[:6] == ["臺北市立圖書館", "新北市立圖書館", "桃園市立圖書館",
@@ -77,4 +81,9 @@ server._open = lambda *a, **k: _fake("<html></html>")
 server._poll_for = lambda *a, **k: _fake("<html></html>")  # 一直沒到結果頁
 r = asyncio.run(tool(server.hyread_search)("x"))
 assert r.get("error") == "查詢逾時（未到結果頁）" and "count" not in r, r  # 逾時不可回報成 0 筆
+
+FakePage.url = "https://one.ebook.hyread.com.tw/?from=searchList.jsp"  # 還在首頁，只是網址字串含 searchList.jsp
+server._poll_for = lambda *a, **k: _fake('<a href="/bookDetail.jsp?id=9">首頁推薦書</a>')
+r = asyncio.run(tool(server.hyread_search)("x"))
+assert r.get("error") and "count" not in r, r
 print("ok")

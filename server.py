@@ -92,16 +92,19 @@ def _text(el) -> str:
 def _parse_results(html: str, base: str) -> list:
     """Parse a HyRead searchList page: books with title + detail URL."""
     soup = BeautifulSoup(html, "html.parser")
+    titled = set()
     books = {}  # url → title；同一本書有封面與書名兩個連結，同名不同版本則是不同 url
     # 分館結果頁的清單在 #searchbooklist（頁面其他區塊也有書籍連結）；one.ebook 沒有這個容器
     for a in (soup.select_one("#searchbooklist") or soup).select("a[href*='bookDetail.jsp']"):
+        url = urljoin(base + "/", a.get("href", ""))
         title = _text(a.select_one(".book-title") or a)  # one.ebook 的連結文字含 EPUB/PDF 格式標籤
-        if not title:
-            img = a.select_one("img")
-            title = (img.get("alt") or "").strip() if img else ""
-        if len(title) < 2:
-            continue
-        books.setdefault(urljoin(base + "/", a.get("href", "")), title)
+        img = a.select_one("img")
+        alt = (img.get("alt") or "").strip() if img else ""
+        if len(title) >= 2 and url not in titled:  # 書名文字優先於封面 alt
+            books[url] = title
+            titled.add(url)
+        elif len(alt) >= 2:
+            books.setdefault(url, alt)
     return [{"title": t, "url": u} for u, t in books.items()]
 
 
@@ -150,8 +153,11 @@ def _parse_detail(html: str, url: str) -> dict:
 
 def _hyread_host(url: str):
     """只放行 https://*.ebook.hyread.com.tw；其餘回 None（不讓 agent 把瀏覽器導去任意網址）。"""
-    u = urlparse(url)
-    host = u.hostname or ""
+    try:
+        u = urlparse(url)
+        host = u.hostname or ""
+    except ValueError:  # 例如 https://[broken/x
+        return None
     return host if u.scheme == "https" and host.endswith(".ebook.hyread.com.tw") else None
 
 
@@ -241,7 +247,7 @@ async def hyread_search(keyword: str, max_results: int = 20) -> dict:
         def on_results(page, html):
             if _is_challenged(html):
                 return False  # Camoufox 通常自動過，多等一輪
-            return "searchList.jsp" in page.url and ("bookDetail.jsp" in html or "查無" in html or "沒有符合" in html)
+            return urlparse(page.url).path.endswith("/searchList.jsp") and ("bookDetail.jsp" in html or "查無" in html or "沒有符合" in html)
 
         html = await _poll_for(page, on_results, timeout_ms=45000)
         if not on_results(page, html):  # 逾時不可回報成「0 筆」
