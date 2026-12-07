@@ -29,7 +29,7 @@ VDIR="$CAMOUFOX_CACHE/browsers/official/${CAMOUFOX_VER}-00000000"
 if [ ! -d "$VDIR/Camoufox.app" ]; then
   mkdir -p "$VDIR"
   TMP_ZIP="$(mktemp -d)/camoufox.zip"
-  curl -sL -o "$TMP_ZIP" "$CAMOUFOX_ZIP_URL"
+  curl -fsSL --retry 3 --connect-timeout 15 --max-time 1800 -o "$TMP_ZIP" "$CAMOUFOX_ZIP_URL"
   unzip -q -o "$TMP_ZIP" -d "$VDIR"
   rm -f "$TMP_ZIP"
   echo '{"version":"152.0.4","build":"beta.28","prerelease":true,"asset_id":0,"asset_size":0,"asset_updated_at":"","sha256":"00000000","created_at":""}' > "$VDIR/version.json"
