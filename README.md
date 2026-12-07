@@ -5,7 +5,7 @@
 [![AI Agent](https://img.shields.io/badge/AI-MCP%20Ready-blue)](https://github.com/lunkerchen/hyread-mcp)
 [![Platform](https://img.shields.io/badge/Platform-macOS-lightgrey.svg)](https://github.com/lunkerchen/hyread-mcp)
 
-直接在你的 AI Agent 裡查詢台灣公共圖書館 HyRead 電子書館藏 — 一次呼叫搜尋全台 41 間公共圖書館。
+直接在你的 AI Agent 裡查詢台灣公共圖書館 HyRead 電子書館藏 — 一次呼叫搜尋全台 42 個館藏站點。
 
 ## 為什麼有這個專案
 
@@ -16,7 +16,7 @@ HyRead（凌網）是台灣公共圖書館電子書平台的事實標準，但**
 | 功能 | 說明 |
 |------|------|
 | 🏛️ **30 館一次查詢** | `hyread_search` 對 HyRead One 注入 29 公共圖書館 + 電子書店（伺服器上限 30），約 20 秒 |
-| 🔭 **全台 41 館掃描** | `hyread_search_all_libraries` 串行拜訪每個圖書館子網域（避免限流），約 6-8 分鐘 |
+| 🔭 **全台 42 站掃描** | `hyread_search_all_libraries` 串行拜訪每個圖書館子網域（避免限流），約 6-8 分鐘 |
 | 📖 **書籍詳情** | `hyread_book_detail` 回傳各館可借狀態（可借閱/借出） |
 | 🛡️ **Cloudflare 免疫** | 使用 [Camoufox](https://github.com/daijro/camoufox)（反偵測 Firefox）— headless、免權限、無視窗 |
 | 🪶 **零基礎設施** | 本地 stdio 執行；無伺服器、無 API key、零成本 |
@@ -31,7 +31,7 @@ server.py (FastMCP)
         │  Camoufox headless（持久 profile）
         │  JS 注入 30 館 libid → searchFormSubmit()
         ▼
-HyRead（one.ebook.hyread.com.tw + 41 個 *.ebook.hyread.com.tw）
+HyRead（one.ebook.hyread.com.tw + 42 個 *.ebook.hyread.com.tw）
         ▲
         └── Cloudflare Turnstile → Camoufox 指紋通過
 ```
@@ -83,7 +83,7 @@ cd hyread-mcp
 | 你問 | 背後呼叫 | 回傳 |
 |------|---------|------|
 | 「查《AI 2041》全台哪幾間圖書館有」 | `hyread_search("AI 2041")` | 書單（含館藏連結），~20 秒 |
-| 「查《原子習慣》所有 41 館完整分布」 | `hyread_search_all_libraries("原子習慣")` | 逐館命中/未命中清單，~6-8 分鐘 |
+| 「查《原子習慣》所有 42 站完整分布」 | `hyread_search_all_libraries("原子習慣")` | 逐站命中/未命中清單，~6-8 分鐘 |
 | 「這本書台北市立圖書館可借嗎」 | `hyread_book_detail(<館內連結>)` | 可借閱/借出狀態 |
 
 實測輸出範例（`hyread_search_all_libraries("AI 2041")`）：
@@ -101,7 +101,7 @@ HAVE: 臺北市立圖書館 -> ['AI 2041:預見10個未來新世界']
 | 工具 | 說明 | 延遲 |
 |------|------|------|
 | `hyread_search(keyword, max_results=20)` | 30 館一次查詢（29 公共 + 電子書店） | ~20 秒 |
-| `hyread_search_all_libraries(keyword, max_results=3)` | 全台 41 館串行掃描 | ~6-8 分鐘 |
+| `hyread_search_all_libraries(keyword, max_results=3)` | 全台 42 站串行掃描 | ~6-8 分鐘 |
 | `hyread_book_detail(url)` | 書目資料 + 各館可借狀態 | ~5 秒 |
 | `hyread_session_status()` | Cloudflare 放行狀態檢查 | ~3 秒 |
 

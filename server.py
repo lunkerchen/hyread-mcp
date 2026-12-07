@@ -30,9 +30,10 @@ LIBRARIES = [
     ("nanchuang", "苗栗縣南庄鄉立圖書館"), ("houlong", "苗栗縣後龍鎮立圖書館"), ("yuanli", "苗栗縣苑裡鎮立圖書館"),
     ("tungshiau", "苗栗縣通霄鎮立圖書館"), ("zaociao", "苗栗縣造橋鄉立圖書館"), ("stan", "苗栗縣獅潭鄉圖書館"),
     ("toufenlib", "苗栗縣頭份市立圖書館"), ("ksml", "高雄市立圖書館"), ("sinchenlib", "苗栗縣頭屋鄉立圖書館"),
-    ("chcedu", "彰化雲端電子書庫"), ("tpml", "臺北市立圖書館"), ("tphcc", "新北市立圖書館"),
+    ("chcedu", "彰化雲端電子書庫"), ("bocach", "彰化縣公共圖書館"),
+    ("tpml", "臺北市立圖書館"), ("tphcc", "新北市立圖書館"),
     ("ntledu", "國立臺灣圖書館"), ("lieyu", "金門縣烈嶼鄉公所"), ("ylccb", "雲林縣公共圖書館"),
-    ("bocach", "南投縣政府公共圖書館"), ("pthggov", "屏東縣公共圖書館"),
+    ("nthccgov", "南投縣公共圖書館"), ("pthggov", "屏東縣公共圖書館"),
 ]
 
 _browser_state = None  # (AsyncCamoufox, context) — keep the context manager alive
@@ -189,7 +190,7 @@ async def hyread_search(keyword: str, max_results: int = 20) -> dict:
 
 @mcp.tool()
 async def hyread_search_all_libraries(keyword: str, max_results: int = 3) -> dict:
-    """搜尋全台公共圖書館 HyRead 館藏（41 館逐館串行掃描，約 6-8 分鐘）。
+    """搜尋全台公共圖書館 HyRead 館藏（42 個館藏站點串行掃描，約 6-8 分鐘）。
 
     回傳：哪些圖書館有這本書、書名、館內詳情連結。
     """
