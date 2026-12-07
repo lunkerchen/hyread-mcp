@@ -97,13 +97,15 @@ def _parse_results(html: str, base: str) -> list:
     # 分館結果頁的清單在 #searchbooklist（頁面其他區塊也有書籍連結）；one.ebook 沒有這個容器
     for a in (soup.select_one("#searchbooklist") or soup).select("a[href*='bookDetail.jsp']"):
         url = urljoin(base + "/", a.get("href", ""))
-        title = _text(a.select_one(".book-title") or a)  # one.ebook 的連結文字含 EPUB/PDF 格式標籤
         img = a.select_one("img")
+        # 封面連結的文字只有 EPUB/PDF 格式標籤，不是書名：有 .book-title 用它，否則只有純文字連結才取文字
+        name = a.select_one(".book-title") or (None if img else a)
+        title = _text(name)
         alt = (img.get("alt") or "").strip() if img else ""
-        if len(title) >= 2 and url not in titled:  # 書名文字優先於封面 alt
+        if title not in ("", "#", "-") and url not in titled:  # 書名文字優先於封面 alt
             books[url] = title
             titled.add(url)
-        elif len(alt) >= 2:
+        elif alt not in ("", "#", "-"):
             books.setdefault(url, alt)
     return [{"title": t, "url": u} for u, t in books.items()]
 
@@ -250,15 +252,16 @@ async def hyread_search(keyword: str, max_results: int = 20) -> dict:
             return urlparse(page.url).path.endswith("/searchList.jsp") and ("bookDetail.jsp" in html or "查無" in html or "沒有符合" in html)
 
         html = await _poll_for(page, on_results, timeout_ms=45000)
-        if not on_results(page, html):  # 逾時不可回報成「0 筆」
+        if on_results(page, html):
+            try:  # 結果頁是伺服器端直出；等解析完再讀，避免只讀到半頁
+                await page.wait_for_load_state("domcontentloaded", timeout=15000)
+                html = await _content(page) or html
+            except Exception:
+                pass
+        if not on_results(page, html):  # 逾時或中途被導走，不可回報成「0 筆」
             blocked = _is_challenged(html)
             return {"keyword": keyword, "error": "Cloudflare 驗證未通過" if blocked else "查詢逾時（未到結果頁）",
                     "cf_blocked": blocked}
-        try:  # 結果頁是伺服器端直出；等解析完再讀，避免只讀到半頁
-            await page.wait_for_load_state("domcontentloaded", timeout=15000)
-            html = await _content(page) or html
-        except Exception:
-            pass
         books = _parse_results(html, BASE_URL)
         return {
             "keyword": keyword,

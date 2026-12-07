@@ -40,6 +40,12 @@ COVER_FIRST = """<a href="/bookDetail.jsp?id=5"><img alt="封面替代文字"></
 <a href="/bookDetail.jsp?id=5"><div class="book-title">書名戊</div></a>"""
 assert server._parse_results(COVER_FIRST, "https://one.ebook.hyread.com.tw")[0]["title"] == "書名戊"  # 書名優先於封面 alt
 
+for html in ('<a href="/bookDetail.jsp?id=6"><img alt="封面"><div class="format"><span>EPUB</span></div></a>'
+             '<a href="/bookDetail.jsp?id=6">光</a>',
+             '<a href="/bookDetail.jsp?id=6">光</a><a href="/bookDetail.jsp?id=6"><img alt="封面"></a>'):
+    assert server._parse_results(html, "https://x") == [{"title": "光", "url": "https://x/bookDetail.jsp?id=6"}], html  # 單字書名；格式標籤不是書名
+assert server._parse_results('<a href="/bookDetail.jsp?id=7"><img alt="#"></a><a href="/bookDetail.jsp?id=7">-</a>', "https://x") == []
+
 assert server._hyread_host("https://tpml.ebook.hyread.com.tw/bookDetail.jsp?id=3") == "tpml.ebook.hyread.com.tw"
 for bad in ("https://one.ebook.hyread.com.tw.evil.com/x", "http://one.ebook.hyread.com.tw/x",
             "file:///etc/passwd", "http://[broken/x", "https://[broken/x", "https://evil.com/?https://one.ebook.hyread.com.tw"):
@@ -84,6 +90,18 @@ assert r.get("error") == "查詢逾時（未到結果頁）" and "count" not in 
 
 FakePage.url = "https://one.ebook.hyread.com.tw/?from=searchList.jsp"  # 還在首頁，只是網址字串含 searchList.jsp
 server._poll_for = lambda *a, **k: _fake('<a href="/bookDetail.jsp?id=9">首頁推薦書</a>')
+r = asyncio.run(tool(server.hyread_search)("x"))
+assert r.get("error") and "count" not in r, r
+
+
+class BouncePage(FakePage):  # 到了結果頁，等載入時又被導回首頁
+    url = "https://one.ebook.hyread.com.tw/searchList.jsp"
+
+    async def wait_for_load_state(self, *a, **k):
+        self.url = "https://one.ebook.hyread.com.tw/?from=searchList.jsp"
+
+server._new_page = lambda: _fake(BouncePage())
+server._content = lambda page: _fake('<a href="/bookDetail.jsp?id=9">首頁推薦書</a>')
 r = asyncio.run(tool(server.hyread_search)("x"))
 assert r.get("error") and "count" not in r, r
 print("ok")
