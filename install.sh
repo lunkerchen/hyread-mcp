@@ -7,9 +7,11 @@ VENV_DIR="$MCP_DIR/.venv"
 CAMOUFOX_VER="158.0.1-beta.41"  # 與 requirements.txt 鎖定的 playwright 一起實測過的版本
 
 # detect macOS architecture (Apple Silicon vs Intel)
+# sha256 取自 GitHub release 的 asset digest；升 CAMOUFOX_VER 時要一起換：
+#   gh api repos/daijro/camoufox/releases/tags/v<版本> --jq '.assets[] | [.name,.digest] | @tsv'
 case "$(uname -m)" in
-  arm64)  CAMOUFOX_ARCH="arm64" ;;
-  x86_64) CAMOUFOX_ARCH="x86_64" ;;
+  arm64)  CAMOUFOX_ARCH="arm64";  CAMOUFOX_SHA256="9038f86d666c9780b6fff199d488737b8596c01f24e3e517845a0ecfb0cf8add" ;;
+  x86_64) CAMOUFOX_ARCH="x86_64"; CAMOUFOX_SHA256="1afd6caa1e82caa41a4f56d8519f673e36b0835700b1c9c904e78a84c5711f3a" ;;
   *) echo "❌ 不支援的架構: $(uname -m)（僅支援 macOS arm64 / x86_64）"; exit 1 ;;
 esac
 CAMOUFOX_ZIP_URL="https://github.com/daijro/camoufox/releases/download/v${CAMOUFOX_VER}/camoufox-${CAMOUFOX_VER}-mac.${CAMOUFOX_ARCH}.zip"
@@ -30,6 +32,12 @@ if [ ! -d "$VDIR/Camoufox.app" ]; then
   mkdir -p "$VDIR"
   TMP_ZIP="$(mktemp -d)/camoufox.zip"
   curl -fsSL --retry 3 --connect-timeout 15 --max-time 3600 -o "$TMP_ZIP" "$CAMOUFOX_ZIP_URL"
+  if ! echo "$CAMOUFOX_SHA256  $TMP_ZIP" | shasum -a 256 -c - >/dev/null 2>&1; then
+    echo "❌ Camoufox 下載檔的 sha256 不符（預期 $CAMOUFOX_SHA256，實際 $(shasum -a 256 "$TMP_ZIP" | cut -d' ' -f1)）"
+    echo "   檔案可能下載不完整或被竄改，已刪除。請重跑；若剛改過 CAMOUFOX_VER，記得一併更新 CAMOUFOX_SHA256。"
+    rm -f "$TMP_ZIP"
+    exit 1
+  fi
   unzip -q -o "$TMP_ZIP" -d "$VDIR"
   rm -f "$TMP_ZIP"
   echo "{\"version\":\"${CAMOUFOX_VER%%-*}\",\"build\":\"${CAMOUFOX_VER#*-}\",\"prerelease\":false,\"asset_id\":0,\"asset_size\":0,\"asset_updated_at\":\"\",\"sha256\":\"00000000\",\"created_at\":\"\"}" > "$VDIR/version.json"
