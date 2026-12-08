@@ -17,6 +17,8 @@ def handler(req):
         return httpx.Response(404)
     if req.url.path == "/down":
         raise httpx.ConnectTimeout("t")
+    if req.url.path == "/slow":
+        raise httpx.ReadTimeout("t")
     return httpx.Response(200, json={"ok": True})
 
 
@@ -36,6 +38,12 @@ async def main():
             raise AssertionError("連不上要拋出")
         except httpx.TransportError:
             assert calls["n"] == 3, calls
+        calls["n"] = 0
+        try:
+            await _http.request(c, "GET", "https://x/slow")
+            raise AssertionError("讀取逾時要拋出")
+        except httpx.ReadTimeout:
+            assert calls["n"] == 1, calls  # 伺服器已收到請求但回得慢：重試只會讓等待變三倍（Pubu 實測單次 47 秒）
 
         async def fn(lib):
             if lib["code"] == "bad":

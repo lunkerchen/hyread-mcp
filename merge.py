@@ -9,6 +9,7 @@ PLATFORMS = {"hyread": hyread, "ebookservice": ebookservice, "udn": udn, "airiti
 PRIORITY = ["ebookservice", "udn", "airiti", "pubu", "hyread"]  # 欄位資料較完整的平台優先
 PLATFORM_TIMEOUT = 180
 WHOLE = "（整個平台）"
+TAI_SPLIT = {"ebookservice", "udn"}  # 實測不把「台」「臺」視為同字（2026-12-08「少年台灣史」查不到臺中館那本）
 
 
 def _isbn(s):
@@ -20,7 +21,8 @@ def _isbn(s):
 def _norm(s):
     if not s:
         return None
-    return "".join(c for c in unicodedata.normalize("NFKC", s).lower() if unicodedata.category(c)[0] in "LN") or None
+    s = unicodedata.normalize("NFKC", s).lower().replace("臺", "台")
+    return "".join(c for c in s if unicodedata.category(c)[0] in "LN") or None
 
 
 _NOTE = re.compile(r"\([^)]*[附贈][^)]*\)")  # NFKC 後全形括號已是半形；含「附／贈」才是說明，(1) 這種集數不動
@@ -122,7 +124,16 @@ async def search_all(keyword: str, platforms: list[str] | None = None, max_per_l
 
     async def one(name):
         n = max_results if name == "hyread" else max_per_library  # hyread 是單一入口，不分館
-        return await asyncio.wait_for(PLATFORMS[name].search(keyword, n), PLATFORM_TIMEOUT)
+        kws = [keyword]
+        if name in TAI_SPLIT:
+            kws = list(dict.fromkeys([keyword.replace("臺", "台"), keyword.replace("台", "臺")]))
+        rs = await asyncio.wait_for(asyncio.gather(*(PLATFORMS[name].search(k, n) for k in kws)), PLATFORM_TIMEOUT)
+        books, errors = {}, []
+        for r in rs:
+            for b in r.get("books", []):  # 兩種寫法查到同館同一筆只算一次
+                books.setdefault((b["library"], b["url"]), b)
+            errors += [e for e in r.get("errors", []) if e not in errors]
+        return {**rs[0], "books": list(books.values()), "errors": errors}
 
     results = await asyncio.gather(*(one(n) for n in names), return_exceptions=True)
     books, errors, skipped = [], [], []

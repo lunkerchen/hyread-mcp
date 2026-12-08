@@ -58,6 +58,9 @@
   - HyRead：常駐分頁停在 HyRead One 首頁，搜尋改成頁內 POST `/searchList.jsp`（keyword＋searchLib，與首頁表單相同），不再每次開首頁（約 7 秒）。1015 偵測放在共用 `_open` 與 POST 回應，記住解除時間；`hyread_search`、`hyread_book_detail`、`hyread_session_status`、42 站掃描皆回報限流錯誤。test_server.py 新增 9 條斷言；兩個壞版本（`_open` 不檢查封鎖、POST 回應不檢查 1015）各自失敗。
 - 實測（2026-12-08 23:15，四個 HTTP 平台，不含 HyRead）：原子習慣 4.14s（cold）、村上春樹 1.59s、哈利波特 1.58s、被討厭的勇氣 1.55s、三體 13.96s；全部 0 errors。三體慢在 udn：伺服器對 2 字關鍵字每館約 2 秒、同時約 12 個請求，21 館分兩波約 4.7 秒（curl 21 並行實測），客戶端無法再壓。
 - 事件：23:03 左右 HyRead One 回 Cloudflare 1015（retry-after 3331 秒，約 00:03 解除）。主因是今晚實測量加上舊 42 站掃描。已停掉基準線掃描；解除前不送 HyRead 請求，不換 IP／proxy／profile 繞過。
+- 2026-12-09 使用者實查「少年台灣史」發現兩個問題，主控修正：
+  - Pubu 伺服器單次可達 47 秒（curl 同請求兩次：0.3 秒、46.9 秒），讀取逾時又重試 2 次 → 三館各約 47 秒、整次 71 秒。`_http.request` 改成讀取逾時不重試（連線錯誤、5xx 照舊）；tests/test_http.py 新斷言修正前失敗（calls=3）。
+  - 「台／臺」：ebookservice、udn 不視為同字（用「台」查不到 udn 臺中館《少年讀臺灣：臺灣史》）。`merge.py` 對這兩平台兩種寫法都查、同館同網址去重；`_norm` 把臺視為台（排序與合併）。tests/test_merge.py 第 12 段修正前失敗。live「少年台灣史」三平台 1.2 秒，該書合併 udn 臺中（可借 4/4）＋ airiti 臺南。
 - 待做（HyRead 解除後，依序）：(a) 一次頁內 POST 確認可解析且 searchLib 生效；(b) 一次 `scripts/bench`；(c) 最後才量基準線，印每站耗時，遇第一個 429 即停，以乾淨站點外推並標註「外推」。
 - 注意：Camoufox 持久 profile 同時只能一個程序使用（`A copy of Camoufox is already open`），量測時不可並行跑兩個含 HyRead 的程序。
 

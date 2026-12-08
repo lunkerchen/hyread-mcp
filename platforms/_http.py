@@ -18,7 +18,7 @@ def client(**kw) -> httpx.AsyncClient:
 
 
 async def request(c: httpx.AsyncClient, method: str, url: str, **kw) -> httpx.Response:
-    """失敗（連線錯誤、逾時、5xx）重試最多 RETRIES 次；4xx 直接拋出。"""
+    """連線錯誤、連線逾時、5xx 重試最多 RETRIES 次；4xx 與讀取逾時直接拋出。"""
     for attempt in range(RETRIES + 1):
         try:
             r = await c.request(method, url, **kw)
@@ -26,6 +26,8 @@ async def request(c: httpx.AsyncClient, method: str, url: str, **kw) -> httpx.Re
                 r.raise_for_status()
                 return r
             r.raise_for_status()
+        except httpx.ReadTimeout:  # 伺服器已收到、只是回得慢（Pubu 實測單次可達 47 秒）：重試只會讓等待加倍
+            raise
         except (httpx.TransportError, httpx.HTTPStatusError) as e:
             if isinstance(e, httpx.HTTPStatusError) and e.response.status_code < 500 or attempt == RETRIES:
                 raise

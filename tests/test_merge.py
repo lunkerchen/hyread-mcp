@@ -172,4 +172,17 @@ for order in ([A, X, Y], [X, A, Y], [X, Y, A], [A, Y, X]):
     for b in r["books"]:  # 兩本副標不同的書絕不同組
         urls = " ".join(h["url"] for h in b["holdings"])
         assert not (X in urls and Y in urls), (order, b)
+
+# 12. 台／臺：ebookservice、udn 不把兩字視為同字 → 兩種寫法都查、同一筆去重；其他平台只查一次；排序與合併視為同字
+def by_kw(table):
+    async def search(keyword, max_results):
+        calls.append(keyword)
+        return {"books": list(table.get(keyword, [])), "errors": []}
+    return search
+TAI = B("udn", "臺中", "少年臺灣史", "周婉窈")
+setup(udn=by_kw({"少年臺灣史": [TAI]}), ebookservice=by_kw({"少年台灣史": [B("ebookservice", "L", "少年台灣史", "周婉窈")],
+                                                             "少年臺灣史": [B("ebookservice", "L", "少年台灣史", "周婉窈")]}))
+r = asyncio.run(merge.search_all("少年台灣史", platforms=["udn", "ebookservice", "airiti"]))
+assert r["count"] == 1 and len(r["books"][0]["holdings"]) == 2, r  # 兩平台同書合併；ebookservice 兩次查到同一筆只算一次
+assert sorted(calls) == sorted(["少年台灣史", "少年臺灣史"] * 2 + ["少年台灣史"]), calls
 print("ok")
