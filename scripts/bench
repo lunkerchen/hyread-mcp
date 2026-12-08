@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# 固定效能基準：模擬常駐 MCP server（同一程序、同一 event loop）連續查詢。
+# 用法：scripts/bench            → 新工具 ebook_search_all（5 平台），每個關鍵字的耗時、本數、errors
+#       scripts/bench --baseline → 舊工具 hyread_search_all_libraries（HyRead 42 站串行），只跑第一個關鍵字
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+if [ -n "${PYTHON:-}" ]; then PY="$PYTHON"
+elif [ -x ./.venv/bin/python ]; then PY=./.venv/bin/python
+else PY=python3; fi
+
+PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" - "${1:-}" <<'PYEOF'
+import asyncio, sys, time
+
+KEYWORDS = ["原子習慣", "村上春樹", "哈利波特", "被討厭的勇氣", "三體"]
+
+
+async def new():
+    import merge
+    rows = []
+    for i, kw in enumerate(KEYWORDS):
+        t = time.perf_counter()
+        r = await merge.search_all(kw)
+        dt = time.perf_counter() - t
+        rows.append(dt)
+        errs = [f"{e['platform']}/{e['library']}" for e in r["errors"]]
+        print(f"{'cold' if i == 0 else 'warm'}  {kw:<8} {dt:6.2f}s  books={r['count']:<4} errors={errs}")
+    warm = sorted(rows[1:])
+    print(f"cold={rows[0]:.2f}s  warm_median={warm[len(warm) // 2]:.2f}s  warm_max={warm[-1]:.2f}s")
+
+
+async def baseline():
+    from platforms import hyread
+    t = time.perf_counter()
+    r = await hyread.hyread_search_all_libraries(KEYWORDS[0])
+    dt = time.perf_counter() - t
+    print(f"baseline {KEYWORDS[0]} {dt:.2f}s  libraries_with_book={r['libraries_with_book']} errors={len(r['errors'])}")
+
+
+asyncio.run(baseline() if sys.argv[1] == "--baseline" else new())
+PYEOF

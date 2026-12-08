@@ -1,0 +1,100 @@
+{
+ "success": true,
+ "payload": {
+  "hits": {
+   "found": 20,
+   "hit": [
+    {
+     "id": "8cb9c268-a37d-4d76-a41e-99e2c66c9d19",
+     "fields": {
+      "id": "8cb9c268-a37d-4d76-a41e-99e2c66c9d19",
+      "title": "大師輕鬆讀第722期 - 原子習慣",
+      "creators": [
+       "大師輕鬆讀編譯小組"
+      ],
+      "publisher": "大師輕鬆讀股份有限公司",
+      "year": "2019",
+      "layout": "1",
+      "type": "20",
+      "media": "10",
+      "categories": [
+       "520"
+      ],
+      "isbn": [
+       "16847326"
+      ],
+      "publish_date": "2019/05/29",
+      "series": "大師輕鬆讀",
+      "year_month": "201905",
+      "popularity": "2446",
+      "_score": "143.43082"
+     }
+    },
+    {
+     "id": "a55b2eb1-dfea-45f4-869b-d2dd970d6ade",
+     "fields": {
+      "id": "a55b2eb1-dfea-45f4-869b-d2dd970d6ade",
+      "title": "小學生高效學習原子習慣（附贈小學生考試學習自學手冊）",
+      "creators": [
+       "趙胤丞"
+      ],
+      "publisher": "親子天下股份有限公司",
+      "year": "2022",
+      "layout": "2",
+      "type": "10",
+      "media": "10",
+      "categories": [
+       "651"
+      ],
+      "isbn": [
+       "9786263051829",
+       "9786263051997"
+      ],
+      "publish_date": "2022/03/08",
+      "year_month": "202203",
+      "popularity": "73",
+      "_score": "93.05673"
+     }
+    },
+    {
+     "id": "8293bfe5-ca27-4481-956c-4b64637fa22c",
+     "fields": {
+      "id": "8293bfe5-ca27-4481-956c-4b64637fa22c",
+      "title": "逆轉糖尿病&#33; - 控制血糖五要素：食物、運動、減重(脂)、藥物、監測裝置＋飲食控制四原子：總量、種類、順序、速度",
+      "creators": [
+       "陳承勤"
+      ],
+      "publisher": "新自然主義",
+      "year": "2025",
+      "layout": "2",
+      "type": "10",
+      "media": "10",
+      "categories": [
+       "290"
+      ],
+      "isbn": [
+       "9786267254967",
+       "9786267254943"
+      ],
+      "publish_date": "2025/12/24",
+      "series": "新醫學保健",
+      "year_month": "202512",
+      "popularity": "19",
+      "_score": "13.774406"
+     }
+    },
+    {
+     "id": "00000000-0000-4000-8000-000000000001",
+     "fields": {
+      "id": "x",
+      "title": "逆轉&amp;#33; 雙重編碼",
+      "publisher": "測試社",
+      "isbn": [
+       "978-986-0000-00-0"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

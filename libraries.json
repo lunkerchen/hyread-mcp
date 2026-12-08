@@ -1,0 +1,307 @@
+{
+ "ebookservice": [
+  {
+   "code": "chc",
+   "path": "chc",
+   "name": "彰化縣"
+  },
+  {
+   "code": "cy",
+   "path": "cy",
+   "name": "嘉義市"
+  },
+  {
+   "code": "cyc",
+   "path": "cyc",
+   "name": "嘉義縣"
+  },
+  {
+   "code": "hc",
+   "path": "hc",
+   "name": "新竹市"
+  },
+  {
+   "code": "hcc",
+   "path": "hcc",
+   "name": "新竹縣"
+  },
+  {
+   "code": "hl",
+   "path": "hl",
+   "name": "花蓮縣"
+  },
+  {
+   "code": "il",
+   "path": "il",
+   "name": "宜蘭縣"
+  },
+  {
+   "code": "kl",
+   "path": "kl",
+   "name": "基隆市"
+  },
+  {
+   "code": "km",
+   "path": "km",
+   "name": "金門縣"
+  },
+  {
+   "code": "ks",
+   "path": "ks",
+   "name": "高雄市"
+  },
+  {
+   "code": "ml",
+   "path": "ml",
+   "name": "苗栗縣"
+  },
+  {
+   "code": "nt",
+   "path": "nt",
+   "name": "新北市"
+  },
+  {
+   "code": "ntc",
+   "path": "ntc",
+   "name": "南投縣"
+  },
+  {
+   "code": "ntl2",
+   "path": "ntl2",
+   "name": "國臺圖"
+  },
+  {
+   "code": "oidc",
+   "path": "oidc",
+   "name": "教育雲電子書"
+  },
+  {
+   "code": "ph",
+   "path": "ph",
+   "name": "澎湖縣"
+  },
+  {
+   "code": "pt",
+   "path": "pt",
+   "name": "屏東縣"
+  },
+  {
+   "code": "tc",
+   "path": "tc",
+   "name": "臺中市"
+  },
+  {
+   "code": "tn",
+   "path": "tn",
+   "name": "臺南市"
+  },
+  {
+   "code": "tpe",
+   "path": "tp",
+   "name": "臺北市"
+  },
+  {
+   "code": "tt",
+   "path": "tt",
+   "name": "臺東縣"
+  },
+  {
+   "code": "ty",
+   "path": "ty",
+   "name": "桃園市"
+  },
+  {
+   "code": "ylc",
+   "path": "ylc",
+   "name": "雲林縣"
+  }
+ ],
+ "udn": [
+  {
+   "code": "cabcy",
+   "name": "嘉義市政府文化局"
+  },
+  {
+   "code": "cwktrial",
+   "name": "國立臺灣圖書館"
+  },
+  {
+   "code": "dadongmag",
+   "name": "大東藝術圖書館"
+  },
+  {
+   "code": "elib",
+   "name": "中壢市立圖書館"
+  },
+  {
+   "code": "hccg",
+   "name": "新竹市圖書館"
+  },
+  {
+   "code": "hlshcc",
+   "name": "花蓮縣文化局 東區資源中心"
+  },
+  {
+   "code": "hlslib",
+   "name": "花蓮市立圖書館"
+  },
+  {
+   "code": "ilccb",
+   "name": "宜蘭縣政府文化局"
+  },
+  {
+   "code": "klccab",
+   "name": "基隆市文化觀光局"
+  },
+  {
+   "code": "ksm",
+   "name": "高雄市立圖書館"
+  },
+  {
+   "code": "ncl",
+   "name": "國家圖書館"
+  },
+  {
+   "code": "ntl",
+   "name": "國立公共資訊圖書館"
+  },
+  {
+   "code": "phhcc",
+   "name": "澎湖縣公共圖書館"
+  },
+  {
+   "code": "ptclib",
+   "name": "屏東縣立圖書館總館"
+  },
+  {
+   "code": "taich",
+   "name": "臺中市立圖書館"
+  },
+  {
+   "code": "tnml",
+   "name": "臺南市立圖書館"
+  },
+  {
+   "code": "tpc",
+   "name": "新北市立圖書館"
+  },
+  {
+   "code": "tpml",
+   "name": "臺北市立圖書館"
+  },
+  {
+   "code": "ttct",
+   "name": "臺東分區資源中心(臺東縣政府文化處圖書館)"
+  },
+  {
+   "code": "tyccc",
+   "name": "桃園市立圖書館"
+  },
+  {
+   "code": "yunlin",
+   "name": "雲林分區資源中心(雲林縣政府文化觀光處)"
+  }
+ ],
+ "airiti": [
+  {
+   "code": "cabcy",
+   "name": "嘉義市政府文化局"
+  },
+  {
+   "code": "cclttct",
+   "name": "臺東縣政府文化處圖書館"
+  },
+  {
+   "code": "culturalpthg",
+   "name": "屏東縣"
+  },
+  {
+   "code": "hcccb",
+   "name": "新竹市圖書館"
+  },
+  {
+   "code": "hchcc",
+   "name": "新竹縣公共圖書館"
+  },
+  {
+   "code": "ilccb",
+   "name": "宜蘭縣"
+  },
+  {
+   "code": "klccab",
+   "name": "基隆市公共圖書館"
+  },
+  {
+   "code": "ksml",
+   "name": "高雄市立圖書館"
+  },
+  {
+   "code": "libml",
+   "name": "苗栗縣立圖書館"
+  },
+  {
+   "code": "libtc",
+   "name": "臺中市立圖書館"
+  },
+  {
+   "code": "ncl",
+   "name": "國家圖書館"
+  },
+  {
+   "code": "nlpi",
+   "name": "教育雲電子書"
+  },
+  {
+   "code": "nthcc",
+   "name": "南投縣政府文化局圖書館"
+  },
+  {
+   "code": "ntl",
+   "name": "國立臺灣圖書館"
+  },
+  {
+   "code": "tnml",
+   "name": "臺南市立圖書館"
+  },
+  {
+   "code": "tphcc",
+   "name": "新北市立圖書館"
+  },
+  {
+   "code": "tpml",
+   "name": "臺北市立圖書館"
+  },
+  {
+   "code": "typl",
+   "name": "桃園市立圖書館"
+  },
+  {
+   "code": "ylccb",
+   "name": "雲林縣鄉鎮(市)圖書館"
+  }
+ ],
+ "pubu": [
+  {
+   "code": "HCHCC",
+   "name": "新竹縣"
+  },
+  {
+   "code": "TYRL",
+   "name": "桃園市"
+  },
+  {
+   "code": "ilccb",
+   "name": "宜蘭縣",
+   "login_required": true
+  },
+  {
+   "code": "miaoli",
+   "name": "苗栗縣"
+  },
+  {
+   "code": "phhcc",
+   "name": "澎湖縣",
+   "login_required": true
+  }
+ ]
+}

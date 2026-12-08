@@ -1,0 +1,1238 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:og="http://opengraphprotocol.org/schema/" xmlns:fb="http://www.facebook.com/2008/fbml">
+
+<!-- library start -->
+<head>
+    <script>
+    var i18nMessage = i18nMessage || {};
+    window.i18nMessage = i18nMessage;
+    i18nMessage.PleaseEnterCorrectContent       = '請輸入正確內容';
+    i18nMessage.purchaseCompleteYourBalanceIs   = '交易完成，您的 儲值金餘額 是 ##{0}##';
+    i18nMessage.Coupon_used                     = '禮券已被使用，請更換其他禮券'; // 禮券已被使用，請更換其他禮券 response 6
+    i18nMessage.this_promocode_end_time_after   = '禮券已經過期，請更換其他禮券'; // 禮券已經過期，請更換其他禮券 response 7
+    i18nMessage.Coupon_limitaion                = '此禮券僅限特定活動使用'; // 此禮券僅限特定活動使用 response 8
+    i18nMessage.Coupon_require_specific_amout   = '此禮券限定 ##{0}## 元以上的訂單使用'; // 此禮券限定 %s 元以上的訂單使用 response 9
+    i18nMessage.Coupon_Exceeding                = '禮券金額超出訂單金額，無法折抵'; // 禮券金額超出訂單金額，無法折抵 response 10
+    i18nMessage.WrongCodePleaseReEnter          = '錯誤的禮券序號，請再確認'; // 錯誤的禮券序號，請再確認 response 586
+    i18nMessage.Coupon_expired                  = '不符合禮券的使用期間'; // 不符合禮券的使用期間 response 587
+    i18nMessage.PromoCodeOverLimit              = '很抱歉，此禮券已被兌換完畢'; // 很抱歉，此禮券已被兌換完畢
+    i18nMessage.this_promocode_end_time_after   = '禮券已經過期，請更換其他禮券'; // 禮券已經過期，請更換其他禮券
+    i18nMessage.PromoCodeOverLimit              = '很抱歉，此禮券已被兌換完畢'; // 很抱歉，此禮券已被兌換完畢
+    i18nMessage.PromoCodeNoActivityEligibility  = '不符合活動資格'; // 不符合活動資格
+    i18nMessage.WrongCodePleaseReEnter          = '錯誤的禮券序號，請再確認'; // 錯誤的禮券序號，請再確認
+    i18nMessage.orderAmountMustBeAtLeast        = '未達最小購買金額 ##{0}##，請再選購更多商品'; // 未達最小購買金額 %s，請再選購更多商品
+    i18nMessage.CouponValidThrough              = '有效期限'; // 有效期限
+    i18nMessage.Redeemed                        = '折抵  '; //折抵
+    i18nMessage.NeedReadUsingTerm               = '請勾選同意服務條款'; //請勾選同意服務條款
+    i18nMessage.More                            = '更多'; //更多
+    i18nMessage.Less                            = '較少'; //更少
+    i18nMessage.productUnableToRedeem01         = '商品已在特價中，無法折抵您選擇的 Promo Code'; //商品已在特價中，無法折抵您選擇的 Promo Code
+    i18nMessage.productUnableToRedeem02         = '商品價格不符合您選擇的 Promo Code 使用條件'; //商品價格不符合您選擇的 Promo Code 使用條件
+    i18nMessage.productUnableToRedeem03         = '此商品不符合您選擇的禮券或 Promo Code 參加條件'; //此商品不符合您選擇的禮券或 Promo Code 參加條件
+    i18nMessage.productUnableToRedeem04         = '實體商品無法折抵您選擇的 Promo Code'; //實體商品無法折抵您選擇的 Promo Code
+    i18nMessage.cartNotEligibleToGold           = '##{0}## 含有其他優惠，無法折抵儲值金' //{product.title}含有其他優惠，無法使用折抵儲值金功能
+    i18nMessage.ShareDone                       = '已完成分享'; //已分享成功
+    i18nMessage.delete_comment                  = '您確定要刪除此留言？'; // 您確定要刪除此留言？
+    i18nMessage.CommentSendfailed               = '發表失敗，請稍後再試'; // 發表失敗，請稍後再試
+    i18nMessage.Processing                      = '處理中'; // 處理中
+    i18nMessage.txt_setting_logout_content      = '您尚未登入Pubu'; // 您尚未登入Pubu
+    i18nMessage.taxCategoryInfo2                = '內含應稅商品';
+
+    i18nMessage.UnexpectedExceptionSpawn        = '未知的錯誤'; // 未知的錯誤
+    i18nMessage.sorryNoMatchFound               = '很抱歉，找不到符合的項目'; // 很抱歉，找不到符合的項目
+    i18nMessage.savedTheProductSuccessful       = '收藏商品成功，以後可以從我的最愛瀏覽';
+    i18nMessage.unsaveSuccess                   = '取消收藏';
+    i18nMessage.copied                          = '已複製'; // 已複製
+    i18nMessage.PromoCodeNoProduct              = '您選擇的商品不符合折抵條件'; // 您選擇的商品不符合折抵條件
+    i18nMessage.FreeExplanation                 = '說明'; // 說明
+    i18nMessage.NoPurchaseForCoporateAccount    = '很抱歉，目前不開放法人會員購買商品，請您登入一般會員帳號';// 很抱歉，目前不開放法人會員購買商品，請您登入一般會員帳號
+    i18nMessage.Refresh                         = '重新整理'; // 重新整理
+    i18nMessage.parentControl_1                 = '隱藏書城、內容庫裡具有年齡限制的內容'; // 隱藏書城、內容庫裡具有年齡限制的內容
+    i18nMessage.disableParentalControlMode      = '已關閉家長監護模式'; // 已关闭家长监护模式
+    i18nMessage.limitOfSelectionUnderXWords     = '限定選取 {0} 以內的文字使用'; // 限定選取 {0} 以內的文字使用
+    i18nMessage.dailyLimitReached               = '超過每日使用次數上限，請隔天再試'; // 超過每日使用次數上限，請隔天再試
+    i18nMessage.thisbooknopreview               = '此書尚未提供試閱'; // 此書尚未提供試閱
+    i18nMessage.send_password_to_email_dia_success       = '請至您的連絡信箱或簡訊確認密碼'; // 已經發送密碼到您的電子郵件
+    i18nMessage.applicableToOrdersOver          = '僅適用 NT${0} 以上的訂單'; // 僅適用 NT$[%s] 以上的訂單
+    
+</script>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta name="webSiteSecureUrl" content="https://www.pubu.com.tw/" />
+<meta name="webSiteStaticUrl" content="https://static.pubu.tw/" />
+<meta name="webSiteSecureStaticUrl" content="https://static.pubu.tw/" />
+<meta name="webSiteResourceUrl" content="https://res{branch}.pubu.tw/" />
+<meta name="webSiteSecureResourceUrl" content="https://{branch}.pubu.tw/" />
+<meta name="keywords" content="Pubu,電子書城,電子書,網路書店,電子書下載,epub,pdf,下載,books,小說,言情小說,出版社,閱讀,線上閱讀,雜誌,購物,旅遊,文學,成人文學,電腦,線上漫畫,心靈養生,iphone,ipad"/>
+<meta name="description" content="Pubu提供雜誌、小說、商業理財等各類電子書，支援pdf及epub檔案下載，PC、手機及電子閱讀器皆可支援，Pubu是出版社的通路，也提供個人作家出版的平台。"/>
+<title>Pubu電子圖書架</title>
+
+<!--新增 start-->
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100;300;400;500;700;900&display=swap" as="font" />
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@200;300;400;500;600;700;900&display=swap" as="font" />
+<link rel="preload" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" as="font" />
+<link rel="preload" href="/res/vendor/bootstrap/dist/css/bootstrap.min.css" as="style" />
+<link rel="preload" href="/res/vendor/vendor.min.css" as="style" />
+<link rel="preload" href="/res/css/pubu.ui.min.css?_v=6.18.0.20261110" as="style" />
+<link rel="preload" href="/res/css/library-all.v2.min.css?_v=6.18.0.20261110" as="style" />
+<link rel="preload" href="/res/js/dist/pubu.ui.min.js?_v=6.18.0.20261110-2" as="script" />
+<link rel="preload" href="/res/vendor/bootstrap/dist/js/bootstrap.min.js" as="script" />
+
+<link rel="stylesheet" href="/res/vendor/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="/res/vendor/vendor.min.css" />
+<link rel="stylesheet" href="/res/css/pubu.ui.min.css?_v=6.18.0.20261110" />
+<link rel="stylesheet" href="/res/css/library-all.v2.min.css?_v=6.18.0.20261110" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100;300;400;500;700;900&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@200;300;400;500;600;700;900&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" />
+<!--新增 end-->
+
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+<script type="text/javascript" src="https://code.jquery.com/jquery-migrate-1.4.1.min.js"></script>
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.9.2/jquery-ui.min.js"></script>
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/swfobject/2.2/swfobject.js"></script>
+
+<!--新增 start-->
+<script type="text/javascript" src="/res/vendor/bootstrap/dist/js/bootstrap.min.js"></script>
+<script type="text/javascript" src="/res/js/dist/pubu.ui.min.js?_v=6.18.0.20261110-2"></script>
+
+<!--新增 end-->
+
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/owl-carousel/1.18/owl.carousel.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/owl-carousel/1.18/owl.carousel.css" />
+
+<script type="text/javascript" src="https://static.pubu.tw/js/1734315480/bundles/allLibrary.js" ></script>
+<!-- 每頁header 都有 --><!-- InstanceBeginEditable name="head" -->
+<!-- InstanceEndEditable -->
+<script>window["_GOOG_TRANS_EXT_VER"] = "1";</script>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl+ '&gtm_auth=PL6y5fYS3L6Xg-vubsB_aw&gtm_preview=env-2&gtm_cookies_win=x';f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PDWXQWF');</script>
+<!-- End Google Tag Manager -->
+
+<!-- trafficAnalysis start -->
+<script type="text/javascript">
+(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+    (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+    m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+    })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+    
+ga('create', 'UA-17127098-1',  {'cookieDomain': '.pubu.com.tw', 'siteSpeedSampleRate': 100, 'sampleRate': 100}); //取代舊的 setdomain 和 samplerate 語法
+ga('require', 'displayfeatures'); //目前有在用再行銷、人口興趣報告，所以一定要啟用 (取代dc.js)
+
+if ('https:' == document.location.protocol){
+    ga('set', 'forceSSL', true); 
+}
+
+//Optimizely Universal Analytics Integration
+window.optimizely = window.optimizely || [];
+window.optimizely.push("activateUniversalAnalytics");
+
+/////////////// set dimension
+if(!pu.core.auth.isLogged()){
+	ga('set', 'dimension9','未登入');
+	dataLayer.push({'event':'pubuLogin','loginStatus': 'notLoggedIn'});
+}else{
+	ga('set', 'dimension9','一般會員登入');
+	dataLayer.push({'event':'pubuLogin','loginStatus': 'regularLoggedIn'});
+	
+}
+if ($.browser.iOS  || $.browser.ipubu){
+	ga('set', 'dimension11','iOS App');
+}
+if ($.browser.android){
+    ga('set', 'dimension11','Android App');
+}
+
+
+/////////////// send pageview
+ga('send', 'pageview');
+
+//商售頁
+
+
+//零售首頁
+
+
+//飽讀首頁
+
+    
+//零售電子書首頁
+
+
+//零售電子雜誌首頁
+</script>
+
+<script>
+    var tilesGaPromptJson = '';
+</script>
+
+
+<script type="text/javascript" src="https://static.pubu.tw/js/16607376870/js/pu/analytics.js" ></script>
+<script type="text/javascript">
+$(function(){
+    try {
+        pu.core.analytics.init();
+    } catch ( err ) {
+        console.log( '[ERROR] pu.core.analytics.init with exception: ' + err );
+    }
+});
+</script>
+
+<!-- trafficAnalysis end -->
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PDWXQWF&gtm_auth=PL6y5fYS3L6Xg-vubsB_aw&gtm_preview=env-2&gtm_cookies_win=x"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<div id="wrapper">
+    <div id="container">
+        <!-- libraryHeader start -->
+<div id="blockHeader">
+    <div id="header-1">
+    <div id="header-left">
+        <div id="logo-1">
+            <a href="/library/8a80a85b8c8007f4018c9ed9730e0000/tag/196" class="js-clearMenuCookie">
+                        <img class="library-logo" src="https://www.pubu.com.tw/libraryLogo/logo/TYRL_logo.png" onerror='src="/res/images/library/PUBU_logo.png"'>
+                    </a>
+                </div>
+    </div>
+    <div id="header-right">
+        <!-- libraryNav start -->
+
+<div id="login-area" class="utility">
+    <div id="logoutRedirectUrl" style="display:none">/library/TYRL/login</div>
+    <span>TYR***194</span>
+                
+                | <a href="/library/myFavoriteList" class="js-clearMenuCookie">我的最愛</a>
+            
+                    | <a href="#" class="js-clearMenuCookie" onclick="javascript:pu.modules.library.userLoanRecordCheck();">借閱紀錄</a>
+                <br/>
+            
+            | <a href="/campaign/App/pubu-app.html" target="_blank">APP下載</a> |
+            <a href="/contact" target="_blank">客服中心</a>
+            
+                | <a href="/logout" class="js-logout-link" rel="nofollow">登出</a>
+            </div>
+<script type="text/javascript">
+    function setCookie(){
+        $.cookie('menu-select-library', 'MenuBar0', {
+            path : '/',
+            expires : 30
+        });
+    }
+    $(".js-clearMenuCookie").click(function(evt){
+        $.cookie('menu-select-library', null, { path: '/' });
+    });
+</script>
+
+<!-- libraryNav start --><div id="search-area" align="right">
+            <form action="/library/search" method="get" id="search-bar"
+                  >
+                <span class="errorMsg" style="color:red;"></span>
+                <input type="text" id="search-input" name="query" value="原子習慣"/>
+                <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" name="go" class="btn-go" /><a href="/library/advanceSearch"  target="_blank" >進階搜尋</a>
+            </form>
+        </div>
+    </div>
+</div><div>
+        <a class="library-hyperlink-tags" alt= 'MenuBar_tag_0_4'
+                       target="_blank"
+                       href="https://www.pubu.com.tw/campaign/Library/readingproject.html"
+                       style="">
+                            借閱抽好禮</a>
+                <a class="library-hyperlink-tags" alt= 'MenuBar_tag_1_5'
+                       target="_blank"
+                       href="https://ebook.moc.gov.tw/qa/"
+                       style="">
+                            文化部「電子書計次借閱官網」</a>
+                </div>
+    <div id="menu-library">
+
+  <span class="MenuBar_tag_0" ></span>
+        <h4 class="library-tab-item library-tab-item-custom js-tagTxt" alt= 'MenuBar_tag_0_196'>好評推薦</h4>
+      <span class="MenuBar_tag_1" ></span>
+        <h4 class="library-tab-item library-tab-item-custom js-tagTxt" alt= 'MenuBar_tag_1_197'>語言學習</h4>
+      <span class="MenuBar_new" ></span>
+    <h4 class="library-tab-item library-tab-item-new js-tagTxt" >最新出版</h4>
+  <span class="MenuBar_hot" ></span>
+    <h4 class="library-tab-item library-tab-item-hot js-tagTxt" >熱門借閱</h4>
+  <span class="MenuBar0" ></span>
+    <h4 class="library-tab-item library-tab-item-normal js-tagTxt" >電子書</h4>
+  <span class="MenuBar1" ></span>
+    <h4 class="library-tab-item library-tab-item-normal js-tagTxt" >電子雜誌</h4>
+  <span class="MenuBar2" ></span>
+    <h4 class="library-tab-item library-tab-item-normal js-tagTxt" >收錄期刊</h4>
+  <span class="MenuBar3" ></span>
+    <h4 class="library-tab-item js-tagTxt" >雜誌總覽</h4>
+  <span class="MenuBar_borrow" ></span>
+    <h4 class="library-tab-item js-tagTxt" >借閱內容庫</h4>
+  </div>
+<ul class="golbal-nav-sub MenuBarActive" id="MenuBar_tag_0">
+        <li><span>&nbsp&nbsp</span></li>
+      </ul>
+    <ul class="golbal-nav-sub MenuBarActive" id="MenuBar_tag_1">
+        <li><span>&nbsp&nbsp</span></li>
+      </ul>
+    <ul class="golbal-nav-sub MenuBarActive" id="MenuBar_new">
+  <li><span>&nbsp;&nbsp;</span></li>
+</ul>
+<ul class="golbal-nav-sub MenuBarActive" id="MenuBar_hot">
+  <li><span>&nbsp;&nbsp;</span></li>
+</ul>
+<ul class="golbal-nav-sub MenuBarActive" id="MenuBar0">
+  <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/49' >
+            文學小說</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/185' >
+            心靈健康</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/237' >
+            親子家庭</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/155' >
+            語言電腦</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/257' >
+            考試</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/109' >
+            人文科普</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/205' >
+            休閒生活</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/21' >
+            財經企管</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/86' >
+            藝術設計</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/69' >
+            漫畫</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/448' >
+            新聞娛樂</a></span></li>
+        </ul>
+<ul class="golbal-nav-sub MenuBarActive" id="MenuBar_borrow">
+  <li><span>&nbsp;&nbsp;</span></li>
+</ul>
+<ul class="golbal-nav-sub MenuBarActive" id="MenuBar1">
+  <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/332' >
+            財經企管</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/341' >
+            語言電腦</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/407' >
+            報紙</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/377' >
+            親子家庭</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/338' >
+            新聞娛樂</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/345' >
+            藝術設計</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/404' >
+            休閒生活</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/403' >
+            汽車音響</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/365' >
+            運動</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/349' >
+            文學宗教</a></span></li>
+        <li><span><a href='/library/category/8a80a85b8c8007f4018c9ed9730e0000/357' >
+            女性時尚</a></span></li>
+        </ul>
+<ul class="golbal-nav-sub MenuBarActive" id="MenuBar2">
+  <li><span>&nbsp;&nbsp;</span></li>
+</ul>
+<ul class="golbal-nav-sub MenuBarActive" id="MenuBar3">
+  <li><span>&nbsp;&nbsp;</span></li>
+</ul></div>
+<script type="text/javascript">
+    log($.cookie('menu-select-library'));
+    var defaultMenuId = 'MenuBar_new';
+    var path = window.location.href.toLowerCase();
+    if ($.cookie('menu-select-library') != null ) {
+        defaultMenuId = $.cookie('menu-select-library');
+        if(defaultMenuId.indexOf('MenuBar_tag') > -1){
+            // 自訂頁籤 cookie 是 MenuBar_tag_{序號}_{頁籤id}，序號各館不同：用頁籤 id 找本頁的頁籤，換成本頁的 MenuBar_tag_{序號}。
+            // 舊格式（沒有 id）或本館沒有這個頁籤：清掉 cookie、留在最新出版，不導頁（PW-834）
+            var tagId = defaultMenuId.split("_")[3];
+            var $customTag = /^\d+$/.test(tagId) ? $('#menu-library .library-tab-item-custom[alt$="_' + tagId + '"]') : $();
+            if ($customTag.length > 0) {
+                defaultMenuId = $customTag.prev().attr('class');
+                if (window.location.href == 'https://www.pubu.com.tw/' + 'library') {
+                    pu.utils.window.redirect("/library/8a80a85b8c8007f4018c9ed9730e0000/tag/" + tagId);
+                }
+            } else {
+                $.removeCookie('menu-select-library', {path: '/'});
+                defaultMenuId = 'MenuBar_new';
+            }
+        }else if(defaultMenuId == 'MenuBar0' && window.location.href == 'https://www.pubu.com.tw/' + 'library'){
+            pu.utils.window.redirect("/library/books/8a80a85b8c8007f4018c9ed9730e0000");
+        }else if(defaultMenuId == 'MenuBar1'  && window.location.href == 'https://www.pubu.com.tw/' + 'library'){
+            pu.utils.window.redirect("/library/periodicals/8a80a85b8c8007f4018c9ed9730e0000");
+        }else if(defaultMenuId == 'MenuBar2'  && window.location.href == 'https://www.pubu.com.tw/' + 'library'){
+            pu.utils.window.redirect("/library/subscribe/8a80a85b8c8007f4018c9ed9730e0000");
+        }else if(defaultMenuId == 'MenuBar3'  && window.location.href == 'https://www.pubu.com.tw/' + 'library'){
+            pu.utils.window.redirect("/library/magazineSeries/8a80a85b8c8007f4018c9ed9730e0000");
+        }else if(defaultMenuId == 'MenuBar_new' && window.location.href == 'https://www.pubu.com.tw/' + 'library'){
+            pu.utils.window.redirect("/library/8a80a85b8c8007f4018c9ed9730e0000/1/list");
+        }else if(defaultMenuId == 'MenuBar_hot' && window.location.href == 'https://www.pubu.com.tw/' + 'library'){
+            pu.utils.window.redirect("/library/8a80a85b8c8007f4018c9ed9730e0000/2/list");
+        }else if(defaultMenuId == 'MenuBar_borrow' && window.location.href == 'https://www.pubu.com.tw/' + 'library'){
+            pu.utils.window.redirect("/library/loanList");
+        }
+        // 除了自訂頁籤與借閱頁籤外
+        // if(defaultMenuId.indexOf('MenuBar_tag') == -1 && defaultMenuId != 'MenuBar_borrow'){
+        $('#' + defaultMenuId).addClass('selected');
+        $('.' + defaultMenuId).addClass('selectedImg');
+        // $('.' + defaultMenuId).addClass('selectedImg');
+        // }
+
+    }else if ($.cookie('menu-select-library') == null ){
+        $('#' + defaultMenuId).addClass('selected');
+        $('.' + defaultMenuId).addClass('selectedImg');
+    }
+    $('.MenuBarActive').hide();
+    if ($.cookie('menu-select-library') == 'null') {
+        $('#MenuBar_new').show();
+    }
+    if(defaultMenuId.indexOf('MenuBar_tag') > -1 && $(".MenuBar_tag_" + defaultMenuId.split("_")[2]).length > 0){
+        $('#MenuBar_tag_' + defaultMenuId.split("_")[2]).show();
+    }else{
+        $('#' + defaultMenuId).show();
+    }
+
+    if( path.includes("admin") || path.includes("search")){
+        // $('#' + defaultMenuId).removeClass('selected');
+        $('.' + defaultMenuId).removeClass('selectedImg');
+    }
+    $('#menu-library').click(function(evt) {
+        var menuId = $(evt.target).attr('class');
+        if(menuId.indexOf('library-tab-item-custom') > -1 ){
+            // 自訂頁籤存完整 alt（MenuBar_tag_{序號}_{頁籤id}），下次進 /library 才知道是哪個頁籤（PW-834）
+            menuId = $(evt.target).attr('alt');
+        }else if(menuId.indexOf('library-tab-item') > -1 ){
+            menuId =  $(evt.target).prev().attr('class');
+        }
+        log("menuId:" + menuId);
+        var cookValue = $.cookie('menu-select-library');
+        if (cookValue != undefined && cookValue != '' && menuId.indexOf(cookValue) == -1 ){
+            $('.MenuBarActive').hide();
+        }
+        $('#' + menuId).show();
+        // if(menuId.indexOf('MenuBar_tag') > -1 ){
+        //     log("menuId2:" + menuId);
+        $.cookie('menu-select-library', menuId, {
+            path : '/'
+        });
+        //
+        // }else{
+        //     $.cookie('menu-select-library', menuId, {
+        //         path : '/'
+        //     });
+        // }
+
+        if(menuId == 'MenuBar0'){
+            pu.utils.window.redirect("/library/books/8a80a85b8c8007f4018c9ed9730e0000");
+        }else if(menuId == 'MenuBar1'){
+            pu.utils.window.redirect("/library/periodicals/8a80a85b8c8007f4018c9ed9730e0000");
+        }else if(menuId == 'MenuBar2'){
+            pu.utils.window.redirect("/library/subscribe/8a80a85b8c8007f4018c9ed9730e0000");
+        }else if(menuId == 'MenuBar3'){
+            pu.utils.window.redirect("/library/magazineSeries/8a80a85b8c8007f4018c9ed9730e0000");
+        }else if(menuId == 'MenuBar_new'){
+            pu.utils.window.redirect("/library/8a80a85b8c8007f4018c9ed9730e0000/1/list");
+        }else if(menuId == 'MenuBar_hot'){
+            pu.utils.window.redirect("/library/8a80a85b8c8007f4018c9ed9730e0000/2/list");
+        }else if(menuId == 'MenuBar_borrow'){
+            pu.modules.library.checkTempUser("/library/loanList");
+        }else if(menuId.indexOf('MenuBar_tag') > -1){
+            var item = $(evt.target).attr('alt');
+            pu.utils.window.redirect("/library/8a80a85b8c8007f4018c9ed9730e0000/tag/" + item.split("_")[3]);
+        }
+    });
+
+    $("img[name='go']").click(function() {
+        var value = $('#search-input').val().trim();
+        if (value == "") {
+            $('span.errorMsg').text('請輸入查詢字串。');
+            return false;
+        }
+        $("#search-bar").submit();
+    });
+
+    $(".js-tagTxt").each(function(index){
+        $(this).css( 'cursor', 'pointer' );
+        if (index == 0){
+            if ($(this).text().length < 4){
+                $(this).css("left", '35px');
+            }else{
+                $(this).css("left", '25px');
+            }
+
+        }else {
+            var left = index * 100 + 25;
+            if ($(this).text().length == 2){
+                left = index * 100 + 40;
+            }
+            if ($(this).text().length == 3){
+                left = index * 100 + 30;
+            }
+            if(navigator.appName.indexOf("Internet Explorer")!=-1){
+                if(navigator.appVersion.indexOf("MSIE 7")!=-1){
+                    if (index == 3  || index == 4){
+                        left = index * 100 + 10;
+                    }
+                    if (index > 4){
+                        left = index * 100;
+                    }
+                }
+            }
+            $(this).css("left", left +'px');
+        }
+
+    });
+
+</script>
+
+<!-- libraryHeader end -->
+<div id="content">
+            <div id="Left">
+                <div class="blockLeft">
+                    <div class="blockTitle">依分類瀏覽</div>
+                    <ul class="listSearch">
+                            <li>
+                    <span class="listSearchTitle">
+                   	    <a href="/library/searchCategory?adv=false&sort=0&orderBy=&query=原子習慣&categoryId=1">電子書</a>
+                    </span>
+                            </li>
+                            <li>
+                                        <a href="/library/searchCategory?adv=false&sort=0&orderBy=&query=原子習慣&categoryId=237">親子家庭(1)</a></li>
+                                <li>
+                                        <a href="/library/searchCategory?adv=false&sort=0&orderBy=&query=原子習慣&categoryId=21">財經企管(1)</a></li>
+                                </ul>
+                    <ul class="listSearch">
+                            <li>
+                    <span class="listSearchTitle">
+                        <a href="/library/searchCategory?adv=false&sort=0&orderBy=&query=原子習慣&categoryId=3">電子雜誌</a>
+                    </span>
+                            </li>
+                            <li><a href="/library/searchCategory?adv=false&sort=0&orderBy=&query=原子習慣&categoryId=332">財經企管(1)</a></li>
+                                <li><a href="/library/searchCategory?adv=false&sort=0&orderBy=&query=原子習慣&categoryId=338">新聞娛樂(1)</a></li>
+                                </ul>
+                    </div>
+            </div>
+            <!-- 右欄  -->
+            <div id="main">
+
+                <span id="searchKeyword">
+            <p>搜尋結果共計： 4 筆，共計 1 頁，頁數： 1 / 1</p>
+        </span>
+                <div >
+                    <div class="blockTitleContent">
+                        <span class="blockTitleTxt">搜尋"原子習慣"的結果</span>
+                        <span class="right blockTitleContent-count-filter">
+                    <!-- pagingRows start -->
+每頁<cite>
+        <select onchange="window.location.href = '/library/search?rows=' + this.options[this.selectedIndex].text + '&sort=0&orderBy=&query=原子習慣' + '' + '';">
+            <option selected>12</option>
+            <option >24</option>
+            <option >36</option>
+            <option >48</option>
+            <option >120</option>
+        </select>
+        </cite>
+    
+        本，跳至：第
+        <select onchange="window.location.href = '/library/search?page=' + this.options[this.selectedIndex].text + '&sort=0&orderBy=&query=原子習慣&rows=12' + '' + '';">
+            <option selected>1</option>
+            </select> 頁
+    <!-- pagingRows end -->
+</span>
+                    </div>
+                    <div class="totalPrice">
+                        <!-- pagingSort start -->
+
+	排序方式依：
+	<a href="/library/search?row=&orderBy=title&sort=0&&rows=12&query=原子習慣">名稱</a> 
+                <a href="/library/search?row=&orderBy=ahr&sort=0&&rows=12&query=原子習慣">作者</a> 
+                <a href="/library/search?row=&orderBy=pub&sort=0&&rows=12&query=原子習慣">出版社</a> 
+                <a href="/library/search?row=&orderBy=pubd&sort=0&&rows=12&query=原子習慣">出版日期</a> 
+                <!-- pagingSort end --><span class="right">
+                    顯示方式：
+<a id="gallery-view-a" href="javascript:void(0)">
+  <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="imgShowMode show-mode-02" /> 書架模式</a>
+<a id="mixed-view-view-a" href="javascript:void(0)">
+  <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="imgShowMode show-mode-01" /> 列表模式</a></span>
+                    </div>
+                    <ul id="search-list-content" class="mixed-view">
+    <input type="hidden" name="pid" value="663935" />
+        <li>
+            <div class="js-tooltip cover-div">
+                <!-- productImage start -->
+
+<img src="https://res3.pubu.tw/docs/567186/88000/k8RdLK_m.jpg" alt="/library/TYRL/ebook/663935" title="" class="thumbnail-m imgeMag js-moreInfo left" id="">
+	<!-- productImage end --></div>
+            <!-- librarySearchTooltip begin -->
+            <div class="tooltip-container">
+    <div id="tip-inner">
+        <p class="tip_title">
+            <a alt="/library/TYRL/ebook/663935" class="js-moreInfo">原子工作術：微小習慣如何撬動職場的高效產出</a>
+                </p>
+        <p class="tip_list">田勝典 / 一冊文化</p>
+        <!-- 飽讀的書不可借閱 -->
+        <p class="tip_list js-limit" alt='663935,-1,0'
+             >
+                可閱讀數:<span class="js-freeCountNum">
+                            無限</span>
+            </p>
+        <div class="button_group">
+            <!-- 閱讀 Button-->
+            <p class="tip_nav">
+                <!-- 有借閱則直接閱讀 -->
+                <a id="btn-search-read" href="/online-reader/663935?isLibrary=true&library=TYRL" target="_blank" title="線上閱讀"
+                               alt="663935,567186,true,false" class="btn-online-reader radius js-read js-ga-send"
+                               data-ga="財經企管,桃園市立圖書館(計次借閱)-線上閱讀,原子工作術：微小習慣如何撬動職場的高效產出(-1)">
+                                <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="btn-online-reader" /></a>
+                        </p>
+            <p class="tip_list js-bookbuffetOver"  style="display:none;" >
+                <span>(使用人數已達上限)</span>
+            </p>
+<p class="tip_nav js-limit" alt =''>
+                            <a href="/library/TYRL/ebook/663935" class="returnLink js-moreInfo btn-borrow" title="借閱"
+                                       alt="/library/TYRL/ebook/663935">
+                                        <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="btn-borrow" /></a>
+                                </p>
+                <p class="tip_nav">
+                    <a href="javascript:void(0);" title="加入最愛"
+                               alt="663935"
+                               data-pubuui-toast-target=".pubuUI-js-toast-saveProduct"
+                               data-pubuui-toast="default"
+                               class="add-favorite radius pubuUI-js-toast js-addFavorite">
+                                <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="add-favorite" /></a>
+                        </p>
+            <!-- down 附件 -->
+            <p class="tip_nav">
+                <!-- 更多資訊 -->
+                <a href="/library/TYRL/ebook/663935"
+                           class="greet-more-info radius js-moreInfo" title="更多資訊"
+                           alt="/library/TYRL/ebook/663935">
+                            <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="greet-more-info" /></a>
+                    </p>
+        </div>
+    </div>
+    <div class="triparrow"></div>
+</div>
+
+<!-- librarySearchTooltip end -->
+            <div class="searchResultContent">
+                <a alt="/library/TYRL/ebook/663935" class="js-moreInfo" href="#">原子工作術：微小習慣如何撬動職場的高效產出</a>
+                    <br>
+                <div class="info">
+                    
+                        作者：<font color="#F57E1F">田勝典</font>&nbsp;&nbsp;&nbsp;
+                    
+                        出版：<font color="#F57E1F">DBK出版</font>&nbsp;&nbsp;&nbsp;
+                    
+                        出版日期：<font color="#F57E1F">2026/04/29</font>&nbsp;&nbsp;&nbsp;
+                    <br> 這是我的第二本書。在上一本書裡，我們談了如何透過微小習慣打造「原子閱讀系統」。而...</div>
+            </div>
+            <div class="searchResultRight">
+                <div id="button-list" style="margin-top: 10px;">
+    <a href="/online-reader/663935?isLibrary=true&library=TYRL" target="_blank" title="線上閱讀"
+                   alt="663935,567186,true,false" class="btn-online-reader radius js-read js-ga-send"
+                   data-ga="財經企管,桃園市立圖書館(計次借閱)-線上閱讀,原子工作術：微小習慣如何撬動職場的高效產出(-1)">
+                    <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="btn-online-reader" /></a>
+            <a href="/library/TYRL/ebook/663935" class="returnLink js-moreInfo btn-borrow" title="借閱"
+                   alt="/library/TYRL/ebook/663935">
+                    <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="btn-borrow" /></a>
+            <a href="javascript:void(0);" alt="663935"
+                   class="js-addFavorite pubuUI-js-toast add-favorite"
+                   data-pubuui-toast-target=".pubuUI-js-toast-saveProduct"
+                   data-pubuui-toast="default"
+                >
+                    <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="add-favorite" /></a>
+            <!-- down 附件 -->
+    <a alt="/library/TYRL/ebook/663935"
+               class="js-moreInfo greet-more-info" href="/library/TYRL/ebook/663935">
+                <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="greet-more-info" /></a>
+        </div>
+</div>
+        </li>
+    <input type="hidden" name="pid" value="653734" />
+        <li>
+            <div class="js-tooltip cover-div">
+                <!-- productImage start -->
+
+<img src="https://res3.pubu.tw/docs/558222/8000/yOp51B_m.jpg" alt="/library/TYRL/magazine/653734" title="" class="thumbnail-m imgeMag js-moreInfo left" id="">
+	<!-- productImage end --></div>
+            <!-- librarySearchTooltip begin -->
+            <div class="tooltip-container">
+    <div id="tip-inner">
+        <p class="tip_title">
+            <a alt="/library/TYRL/magazine/653734"
+                       class="js-moreInfo">看雜誌第275期</a>
+                </p>
+        <p class="tip_list">看雜誌 / 華人希望文化事業股份有限公司</p>
+        <!-- 飽讀的書不可借閱 -->
+        <p class="tip_list js-limit" alt='653734,-1,0'
+             >
+                可閱讀數:<span class="js-freeCountNum">
+                            無限</span>
+            </p>
+        <div class="button_group">
+            <!-- 閱讀 Button-->
+            <p class="tip_nav">
+                <!-- 有借閱則直接閱讀 -->
+                <a href="javascript:void(0);" data-toggle="modal"
+                               data-target="#modal-readerFormat" alt=""
+                               title="線上閱讀"
+                               data-mode="library"
+                               data-base-url="/"
+                               data-category="新聞娛樂"
+                               data-library-user-name="桃園市立圖書館(計次借閱)"
+                               data-library-application-name="TYRL"
+                               data-item-title="看雜誌第275期"
+                               data-item-id="653734"
+                               data-item-document-id="558222"
+                               data-allow=""
+                               data-item-file-type="EPUB"
+                               data-item-dual-type="true"
+                               class="btn-online-reader radius js-btn-dualType" data-ga="" data-gtm=""                        >
+                                <img src="/res/images/img-trans.gif" class="btn-online-reader" />
+                            </a>
+                        </p>
+            <p class="tip_list js-bookbuffetOver"  style="display:none;" >
+                <span>(使用人數已達上限)</span>
+            </p>
+<p class="tip_nav js-limit" alt =''>
+                            <a href="/library/TYRL/magazine/653734" class="returnLink js-moreInfo btn-borrow" title="借閱"
+                                       alt="/library/TYRL/magazine/653734">
+                                        <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="btn-borrow" /></a>
+                                </p>
+                <p class="tip_nav">
+                    <a href="javascript:void(0);" title="加入最愛"
+                               alt="653734"
+                               data-pubuui-toast-target=".pubuUI-js-toast-saveProduct"
+                               data-pubuui-toast="default"
+                               class="add-favorite radius pubuUI-js-toast js-addFavorite">
+                                <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="add-favorite" /></a>
+                        </p>
+            <!-- down 附件 -->
+            <p class="tip_nav">
+                <!-- 更多資訊 -->
+                <a href="/library/TYRL/magazine/653734"
+                           class="greet-more-info radius js-moreInfo" title="更多資訊"
+                           alt="/library/TYRL/magazine/653734">
+                            <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="greet-more-info" /></a>
+                    </p>
+        </div>
+    </div>
+    <div class="triparrow"></div>
+</div>
+
+<!-- librarySearchTooltip end -->
+            <div class="searchResultContent">
+                <a alt="/library/TYRL/magazine/653734" class="js-moreInfo" href="#">看雜誌第275期</a>
+                    <br>
+                <div class="info">
+                    
+                        作者：<font color="#F57E1F">看雜誌</font>&nbsp;&nbsp;&nbsp;
+                    
+                        出版：<font color="#F57E1F">看雜誌</font>&nbsp;&nbsp;&nbsp;
+                    
+                        出版日期：<font color="#F57E1F">2026/03/05</font>&nbsp;&nbsp;&nbsp;
+                    <br> 萬馬奔騰，馬不停蹄──  時代變快，我們選擇更真誠地「看」
+
+文⊙古仁
+
+
+
+2026年是黃...</div>
+            </div>
+            <div class="searchResultRight">
+                <div id="button-list" style="margin-top: 10px;">
+    <a href="javascript:void(0);" data-toggle="modal"
+                   data-target="#modal-readerFormat" alt=""
+                   title="線上閱讀"
+                   data-mode="library"
+                   data-base-url="/"
+                   data-category="新聞娛樂"
+                   data-library-user-name="桃園市立圖書館(計次借閱)"
+                   data-library-application-name="TYRL"
+                   data-item-title="看雜誌第275期"
+                   data-item-id="653734"
+                   data-item-document-id="558222"
+                   data-allow=""
+                   data-item-file-type="true"
+                   data-item-dual-type="true"
+                   class="btn-online-reader radius js-btn-dualType" data-ga="" data-gtm=""
+                >
+                    <img src="/res/images/img-trans.gif" class="btn-online-reader"/>
+                </a>
+            <a href="/library/TYRL/magazine/653734" class="returnLink js-moreInfo btn-borrow" title="借閱"
+                   alt="/library/TYRL/magazine/653734">
+                    <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="btn-borrow" /></a>
+            <a href="javascript:void(0);" alt="653734"
+                   class="js-addFavorite pubuUI-js-toast add-favorite"
+                   data-pubuui-toast-target=".pubuUI-js-toast-saveProduct"
+                   data-pubuui-toast="default"
+                >
+                    <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="add-favorite" /></a>
+            <!-- down 附件 -->
+    <a alt="/library/TYRL/magazine/653734"
+               class="js-moreInfo greet-more-info" href="/library/TYRL/magazine/653734">
+                <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="greet-more-info" /></a>
+        </div>
+</div>
+        </li>
+    <input type="hidden" name="pid" value="323463" />
+        <li>
+            <div class="js-tooltip cover-div">
+                <!-- productImage start -->
+
+<img src="https://res1.pubu.tw/docs/272900/3200/GslXUk_m.jpg" alt="/library/TYRL/ebook/323463" title="" class="thumbnail-m imgeMag js-moreInfo left" id="">
+	<!-- productImage end --></div>
+            <!-- librarySearchTooltip begin -->
+            <div class="tooltip-container">
+    <div id="tip-inner">
+        <p class="tip_title">
+            <a alt="/library/TYRL/ebook/323463" class="js-moreInfo">小學生高效學習原子習慣 (附贈小學生考試學習自學手冊...</a>
+                </p>
+        <p class="tip_list">趙胤丞 / 親子天下</p>
+        <!-- 飽讀的書不可借閱 -->
+        <p class="tip_list js-limit" alt='323463,-1,0'
+             >
+                可閱讀數:<span class="js-freeCountNum">
+                            無限</span>
+            </p>
+        <div class="button_group">
+            <!-- 閱讀 Button-->
+            <p class="tip_nav">
+                <!-- 有借閱則直接閱讀 -->
+                <a href="javascript:void(0);" title="閱讀EPUB"
+                                alt="323463,272900,LIBRARY"
+                                class="radius js-epub-read js-ga-send btn-online-reader"
+                                data-ga="親子家庭,桃園市立圖書館(計次借閱)-線上閱讀EPUB,小學生高效學習原子習慣 (附贈小學生考試學習自學手冊)(-1)">
+                                <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="open-epub-reader" /></a>
+                        </p>
+            <p class="tip_list js-bookbuffetOver"  style="display:none;" >
+                <span>(使用人數已達上限)</span>
+            </p>
+<p class="tip_nav js-limit" alt =''>
+                            <a href="/library/TYRL/ebook/323463" class="returnLink js-moreInfo btn-borrow" title="借閱"
+                                       alt="/library/TYRL/ebook/323463">
+                                        <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="btn-borrow" /></a>
+                                </p>
+                <p class="tip_nav">
+                    <a href="javascript:void(0);" title="加入最愛"
+                               alt="323463"
+                               data-pubuui-toast-target=".pubuUI-js-toast-saveProduct"
+                               data-pubuui-toast="default"
+                               class="add-favorite radius pubuUI-js-toast js-addFavorite">
+                                <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="add-favorite" /></a>
+                        </p>
+            <!-- down 附件 -->
+            <p class="tip_nav">
+                <!-- 更多資訊 -->
+                <a href="/library/TYRL/ebook/323463"
+                           class="greet-more-info radius js-moreInfo" title="更多資訊"
+                           alt="/library/TYRL/ebook/323463">
+                            <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="greet-more-info" /></a>
+                    </p>
+        </div>
+    </div>
+    <div class="triparrow"></div>
+</div>
+
+<!-- librarySearchTooltip end -->
+            <div class="searchResultContent">
+                <a alt="/library/TYRL/ebook/323463" class="js-moreInfo" href="#">小學生高效學習原子習慣 (附贈小學生考試學習自學手冊)</a>
+                    <br>
+                <div class="info">
+                    
+                        作者：<font color="#F57E1F">趙胤丞</font>&nbsp;&nbsp;&nbsp;
+                    
+                        出版：<font color="#F57E1F">親子天下</font>&nbsp;&nbsp;&nbsp;
+                    
+                        出版日期：<font color="#F57E1F">2022/03/08</font>&nbsp;&nbsp;&nbsp;
+                    <br> 小學生迫切需要的高效學習法
+全面延展《拆解考試的技術》
+帶領孩子解構學習，在每個細...</div>
+            </div>
+            <div class="searchResultRight">
+                <div id="button-list" style="margin-top: 10px;">
+    <a href="/online-reader/323463?isLibrary=true&library=TYRL" target="_blank" title="線上閱讀"
+                   alt="323463,272900,true,false" class="btn-online-reader radius js-read js-ga-send"
+                   data-ga="親子家庭,桃園市立圖書館(計次借閱)-線上閱讀,小學生高效學習原子習慣 (附贈小學生考試學習自學手冊)(-1)">
+                    <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="btn-online-reader" /></a>
+            <a href="/library/TYRL/ebook/323463" class="returnLink js-moreInfo btn-borrow" title="借閱"
+                   alt="/library/TYRL/ebook/323463">
+                    <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="btn-borrow" /></a>
+            <a href="javascript:void(0);" alt="323463"
+                   class="js-addFavorite pubuUI-js-toast add-favorite"
+                   data-pubuui-toast-target=".pubuUI-js-toast-saveProduct"
+                   data-pubuui-toast="default"
+                >
+                    <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="add-favorite" /></a>
+            <!-- down 附件 -->
+    <a alt="/library/TYRL/ebook/323463"
+               class="js-moreInfo greet-more-info" href="/library/TYRL/ebook/323463">
+                <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="greet-more-info" /></a>
+        </div>
+</div>
+        </li>
+    <input type="hidden" name="pid" value="161860" />
+        <li>
+            <div class="js-tooltip cover-div">
+                <!-- productImage start -->
+
+<img src="https://res4.pubu.tw/docs/150327/96800/0o7aVZ_m.jpg" alt="/library/TYRL/magazine/161860" title="" class="thumbnail-m imgeMag js-moreInfo left" id="">
+	<!-- productImage end --></div>
+            <!-- librarySearchTooltip begin -->
+            <div class="tooltip-container">
+    <div id="tip-inner">
+        <p class="tip_title">
+            <a alt="/library/TYRL/magazine/161860"
+                       class="js-moreInfo">大師輕鬆讀 NO.722 原子習慣</a>
+                </p>
+        <p class="tip_list">大師輕鬆讀編譯小組 / 大師輕鬆讀股份有限公司</p>
+        <!-- 飽讀的書不可借閱 -->
+        <p class="tip_list js-limit" alt='161860,-1,0'
+             >
+                可閱讀數:<span class="js-freeCountNum">
+                            無限</span>
+            </p>
+        <div class="button_group">
+            <!-- 閱讀 Button-->
+            <p class="tip_nav">
+                <!-- 有借閱則直接閱讀 -->
+                <a href="javascript:void(0);" data-toggle="modal"
+                               data-target="#modal-readerFormat" alt=""
+                               title="線上閱讀"
+                               data-mode="library"
+                               data-base-url="/"
+                               data-category="財經企管"
+                               data-library-user-name="桃園市立圖書館(計次借閱)"
+                               data-library-application-name="TYRL"
+                               data-item-title="大師輕鬆讀 NO.722 原子習慣"
+                               data-item-id="161860"
+                               data-item-document-id="150327"
+                               data-allow=""
+                               data-item-file-type="EPUB"
+                               data-item-dual-type="true"
+                               class="btn-online-reader radius js-btn-dualType" data-ga="" data-gtm=""                        >
+                                <img src="/res/images/img-trans.gif" class="btn-online-reader" />
+                            </a>
+                        </p>
+            <p class="tip_list js-bookbuffetOver"  style="display:none;" >
+                <span>(使用人數已達上限)</span>
+            </p>
+<p class="tip_nav js-limit" alt =''>
+                            <a href="/library/TYRL/magazine/161860" class="returnLink js-moreInfo btn-borrow" title="借閱"
+                                       alt="/library/TYRL/magazine/161860">
+                                        <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="btn-borrow" /></a>
+                                </p>
+                <p class="tip_nav">
+                    <a href="javascript:void(0);" title="加入最愛"
+                               alt="161860"
+                               data-pubuui-toast-target=".pubuUI-js-toast-saveProduct"
+                               data-pubuui-toast="default"
+                               class="add-favorite radius pubuUI-js-toast js-addFavorite">
+                                <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="add-favorite" /></a>
+                        </p>
+            <!-- down 附件 -->
+            <p class="tip_nav">
+                        <a class="download-attach radius" href="/job/161860/pid/download/attach/url" target="_blank">
+                            <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" alt="161860" class="download-attach" /></a>
+                    </p>
+                <p class="tip_nav">
+                <!-- 更多資訊 -->
+                <a href="/library/TYRL/magazine/161860"
+                           class="greet-more-info radius js-moreInfo" title="更多資訊"
+                           alt="/library/TYRL/magazine/161860">
+                            <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="greet-more-info" /></a>
+                    </p>
+        </div>
+    </div>
+    <div class="triparrow"></div>
+</div>
+
+<!-- librarySearchTooltip end -->
+            <div class="searchResultContent">
+                <a alt="/library/TYRL/magazine/161860" class="js-moreInfo" href="#">大師輕鬆讀 NO.722 原子習慣</a>
+                    <br>
+                <div class="info">
+                    
+                        作者：<font color="#F57E1F">大師輕鬆讀編譯小組</font>&nbsp;&nbsp;&nbsp;
+                    
+                        出版：<font color="#F57E1F">大師輕鬆讀</font>&nbsp;&nbsp;&nbsp;
+                    
+                        出版日期：<font color="#F57E1F">2019/05/29</font>&nbsp;&nbsp;&nbsp;
+                    <br> NO.722 原子習慣｜中英對照 
+顧好4法則，打造每天進步1%的成長系統
+Atomic Habits
+An ...</div>
+            </div>
+            <div class="searchResultRight">
+                <div id="button-list" style="margin-top: 10px;">
+    <a href="javascript:void(0);" data-toggle="modal"
+                   data-target="#modal-readerFormat" alt=""
+                   title="線上閱讀"
+                   data-mode="library"
+                   data-base-url="/"
+                   data-category="財經企管"
+                   data-library-user-name="桃園市立圖書館(計次借閱)"
+                   data-library-application-name="TYRL"
+                   data-item-title="大師輕鬆讀 NO.722 原子習慣"
+                   data-item-id="161860"
+                   data-item-document-id="150327"
+                   data-allow=""
+                   data-item-file-type="true"
+                   data-item-dual-type="true"
+                   class="btn-online-reader radius js-btn-dualType" data-ga="" data-gtm=""
+                >
+                    <img src="/res/images/img-trans.gif" class="btn-online-reader"/>
+                </a>
+            <a href="/library/TYRL/magazine/161860" class="returnLink js-moreInfo btn-borrow" title="借閱"
+                   alt="/library/TYRL/magazine/161860">
+                    <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="btn-borrow" /></a>
+            <a href="javascript:void(0);" alt="161860"
+                   class="js-addFavorite pubuUI-js-toast add-favorite"
+                   data-pubuui-toast-target=".pubuUI-js-toast-saveProduct"
+                   data-pubuui-toast="default"
+                >
+                    <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="add-favorite" /></a>
+            <!-- down 附件 -->
+    <a href="/job/161860/pid/download/attach/url" target="_blank"
+               class="returnLink download-attach" title="附件下載">
+                <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" alt="161860" class="download-attach" /></a>
+        <a alt="/library/TYRL/magazine/161860"
+               class="js-moreInfo greet-more-info" href="/library/TYRL/magazine/161860">
+                <img src="https://static.pubu.tw/cb2597120689/images/img-trans.gif" class="greet-more-info" /></a>
+        </div>
+</div>
+        </li>
+    </ul></div>
+            </div>
+        </div>
+    <div id="productDialog" style="display:none"></div>
+<script type="text/javascript">
+	$(function() {
+		pu.modules.library.searchList();
+		$('.MenuBarActive').hide();
+		$('#MenuBar0').hide();
+	});
+</script>
+<script>
+    $( function() {
+        $(".js-index-books-6").each(function(){
+            $(this).owlCarousel({
+                items : 6,
+                rewindNav: false,
+                navigation:true,
+                scrollPerPage : true,
+                pagination : true,
+                slideSpeed : 500,
+                paginationSpeed : 500,
+                lazyLoad: true,
+                responsive: false
+            });
+        });
+    });
+</script>
+<style>
+    .library-bookbuffet-plain h2 {
+        font-size: 1em;
+        font-weight: normal;
+        color: dimgray;
+    }
+    .library-bookbuffet-plain h2:hover {
+        color: orange;
+    }
+
+    .library-bookbuffet-plain .owl-carousel {
+        padding: 0px 1px 0 1px
+    }
+
+    .library-bookbuffet-plain .owl-prev,
+    .library-bookbuffet-plain .owl-next,
+    .library-bookbuffet-plain .owl-prev:after,
+    .library-bookbuffet-plain .owl-next:after {
+        background-image: url(../../images/retail/csg-booklist.png);
+        position: absolute;
+    }
+
+    .library-bookbuffet-plain .owl-prev,
+    .library-bookbuffet-plain .owl-next {
+        text-indent: -9999px;
+        width: 32px;
+        height: 60px;
+        top: 65px !important;
+        z-index: 5;
+    }
+
+    .library-bookbuffet-plain .owl-prev {
+        left: -1px;
+        background-position: -96px -228px;
+    }
+
+    .library-bookbuffet-plain .owl-next {
+        right: -1px;
+        background-position: -64px -228px;
+    }
+
+    .library-bookbuffet-plain .owl-prev:after,
+    .library-bookbuffet-plain .owl-next:after {
+        content: '';
+        width: 20px;
+        height: 150px;
+        top: -43px;
+    }
+
+    .library-bookbuffet-plain .owl-prev:after {
+        background-position: -300px -289px;
+        left: 0;
+    }
+
+    .library-bookbuffet-plain .owl-next:after {
+        background-position: -280px -289px;
+        right: 0;
+    }
+
+    .library-bookbuffet-plain .owl-prev.disabled {
+        background-position: -32px -228px;
+        cursor: default !important;
+    }
+
+    .library-bookbuffet-plain .owl-next.disabled {
+        background-position: 0px -228px;
+        cursor: default !important;
+    }
+
+
+    .library-bookbuffet-plain .cover-div img {
+        width: 124px;
+    }
+
+
+    .library-bookbuffet-plain .owl-wrapper {
+        display: flex!important;
+        align-items: baseline;
+        background-color: #f9f9f9;
+        border-radius: 10px;
+    }
+</style><!-- libraryFooter start -->
+<div id="blockContent">
+    <!-- libraryFooter start -->
+    <div id="blockFooter" style="" align="center">
+        <a href="/" target="_blank" >Pubu電子書城</a> |
+        <a href="/privacy" target="_blank">隱私權保護聲明</a> │
+        <a href="/terms" target="_new">服務條款</a> │
+        <br/>
+        Copyright 2026 © Nuazure Innovative Technology Co., Ltd. & HK Renascimedia Co., Ltd. All Rights Reserved.<!-- libraryFooter end -->
+    </div>
+</div>
+<div class="pubuUI-js-toast-saveProduct" data-pubuui-toast-txt="已加入最愛"></div>
+<div class="pubuUI-js-toast-savedStatus" data-pubuui-toast-txt="已從我的最愛刪除"></div>
+<div class="pubuUI-js-toast-share" data-pubuui-toast-txt="分享連結已複製成功"></div><div id="modal-readerFormat" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content pb-1">
+            <div class="modal-header">
+                <h5 class="modal-title mx-auto">選擇閱讀格式</h5>
+            </div>
+
+            <div class="modal-body p-0"  id="modal-content">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="modal-template" type="text/x-tmpl">
+    <div class="list-border py-1">
+        <a href="javascript:void(0);" alt="{{= itemId}},{{= documentId}},LIBRARY"
+        class="{{= epubClass}}" data-ga="{{= ga}}" data-gtm="{{= gtm}}">EPUB</a>
+    </div>
+    <div class="list-border py-1">
+        <a href="{{= baseUrl}}online-reader/{{= itemId}}?isLibrary=true&library={{= libraryApplicationName }}" alt="{{= itemId}},{{= documentId}},LIBRARY"
+        class="btn-pdf-reader {{= pdfClass}}" data-ga="{{= ga}}" data-gtm="{{= gtm}}" target="_blank">PDF</a>
+    </div>
+    <div class="list-border py-1">
+        <a href="javascript:void(0)" class="w-100 btn btn-lg btn--link" data-dismiss="modal">取消</a>
+    </div>
+</script>
+
+<script>
+
+    $(document).ready(function() {
+        $('.js-btn-dualType').on('click', function() {
+            var mode = $(this).data('mode');
+            var itemId = $(this).data('item-id');
+            var itemTitle = $(this).data('item-title');
+            var libraryUserName = $(this).data('library-user-name');
+            var categoryName = $(this).data('category');
+            var libraryApplicationName = $(this).data('library-application-name');
+            var documentId = $(this).data('item-document-id');
+            var allowed = $(this).data('allow');
+            var baseUrl = $(this).data('base-url');
+            $('#pid').val(itemId);
+            var epubClass ;
+            var gtm;
+            var ga;
+            var pdfClass;
+            // 根據 mode 來更新 modal 的內容
+            if (mode === 'loan') {
+                epubClass = 'w-100 btn btn-lg btn--link js-epub-read js-ga-send';
+                gtm = 'pubuReadEPUB' + categoryName + itemTitle + libraryUserName + '-借閱閱讀EPUB';
+                ga = categoryName + libraryUserName + '-借閱閱讀EPUB' + itemTitle + '(' + allowed + ')';
+                pdfClass = 'w-100 btn btn-lg btn--link js-cover-read radius js-loan-read js-ga-send';
+            } else {
+                epubClass = 'w-100 btn btn-lg btn--link js-epub-read js-ga-send';
+                gtm = 'pubuReadEPUB' + categoryName + itemTitle + libraryUserName + '-線上閱讀EPUB';
+                ga = categoryName + libraryUserName + '-線上閱讀EPUB' + itemTitle + '(' + allowed + ')';
+                pdfClass = 'w-100 btn btn-lg btn--link js-cover-read radius js-read js-ga-send';
+            }
+            // 使用 tmpl 渲染模板
+            var templateData = {
+                itemId,
+                documentId,
+                epubClass,
+                ga,
+                gtm,
+                pdfClass,
+                baseUrl,
+                libraryApplicationName
+            };
+            $('#modal-content')
+                .html($('#modal-template')
+                    .tmpl(templateData))
+                .find($('#modal-content'))
+                .on('click', pu.modules.library.triggerBtnMin($('#modal-content')))
+                .end()
+        });
+    });
+
+</script>
+
+<!-- libraryFooter end --></div>
+</div>
+<!-- facebookIntergration start -->
+<div id="fb-root"></div>
+<script>
+    window.fbAsyncInit = function() {
+        FB.init({
+            appId      : '716626745373280',
+            cookie     : true,
+            xfbml      : true,
+            version    : 'v10.0'
+        });
+        FB.AppEvents.logPageView();
+    };
+
+    (function(d, s, id){
+        var js, fjs = d.getElementsByTagName(s)[0];
+        if (d.getElementById(id)) {return;}
+        js = d.createElement(s); js.id = id;
+        js.src = "https://connect.facebook.net/zh_TW/sdk.js";
+        fjs.parentNode.insertBefore(js, fjs);
+    }(document, 'script', 'facebook-jssdk'));
+</script>
+</body>
+</html>
+
+<!-- library end -->
