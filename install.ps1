@@ -17,7 +17,7 @@ function Invoke-Checked([scriptblock]$Cmd) { & $Cmd; if ($LASTEXITCODE -ne 0) { 
 $HasUv = [bool](Get-Command uv -ErrorAction SilentlyContinue)
 
 Write-Host '==> 1/4 Creating venv'
-if ($HasUv) { Invoke-Checked { uv venv $VenvDir --python 3.12 } }
+if ($HasUv) { Invoke-Checked { uv venv $VenvDir --python 3.12 --allow-existing } }  # 重跑安裝時沿用既有 venv
 else { Invoke-Checked { python -m venv $VenvDir } }
 
 Write-Host '==> 2/4 Installing dependencies'
@@ -48,7 +48,7 @@ if (-not $NoHyread) {
     # 用 WriteAllText：PowerShell 5.1 的 Set-Content -Encoding utf8 會加 BOM，camoufox 讀 JSON 時會失敗
     [IO.File]::WriteAllText((Join-Path $VDir 'version.json'), "{`"version`":`"$($V[0])`",`"build`":`"$($V[1])`",`"prerelease`":false,`"asset_id`":0,`"asset_size`":0,`"asset_updated_at`":`"`",`"sha256`":`"00000000`",`"created_at`":`"`"}")
     [IO.File]::WriteAllText((Join-Path $Cache 'config.json'), "{`"active_version`": `"$Rel`"}")
-    # 沒有這個旗標，camoufox 會把快取當成舊版格式整個刪掉，再自動下載最新版
+    # camoufox fetch 裝完會建這個旗標；少了它，camoufox_path() 會把整個快取當舊格式刪掉
     [IO.File]::WriteAllText((Join-Path $Cache '.0.5_FLAG'), '')
   } else {
     Write-Host '    already installed'

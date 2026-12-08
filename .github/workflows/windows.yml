@@ -15,6 +15,9 @@ jobs:
       - name: Install (full, with Camoufox)
         shell: powershell
         run: .\install.ps1
+      - name: Re-run install (must skip download and succeed)
+        shell: powershell
+        run: .\install.ps1
       - name: Unit tests
         shell: pwsh
         run: |
@@ -28,18 +31,19 @@ jobs:
         shell: pwsh
         run: |
           .\.venv\Scripts\python.exe -c @'
-          import asyncio
+          import asyncio, os, tempfile
           from camoufox.async_api import AsyncCamoufox
-          from camoufox.pkgman import installed_verstr
-          async def main():
-              async with AsyncCamoufox(headless=True) as b:
-                  p = await b.new_page()
+          from camoufox.pkgman import launch_path
+          exe = launch_path()
+          print("camoufox", exe)
+          assert "158.0.1-beta.41-00000000" in exe and os.path.exists(exe), exe  # install.ps1 裝的版本，不是自動下載的
+          async def main():  # 與 platforms/hyread.py 相同的啟動參數
+              async with AsyncCamoufox(headless=True, persistent_context=True, user_data_dir=tempfile.mkdtemp()) as ctx:
+                  p = await ctx.new_page()
                   await p.goto("data:text/html,<title>ok</title>")
                   assert await p.title() == "ok"
           asyncio.run(main())
-          v = installed_verstr()
-          print("camoufox", v)
-          assert v.startswith("158.0.1"), v
+          assert launch_path() == exe, launch_path()
           '@
           if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: MCP server starts and lists tools
