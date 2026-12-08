@@ -117,6 +117,19 @@ async def main():
     r = await pubu.search("原子習慣", 5)
     assert sum(x["library"] == "桃園市" for x in r["books"]) == 4 and all(e["library"] != "桃園市" for e in r["errors"]), r
     assert sum("/library/TYRL/login" in u for u in urls) == 1, urls
+    # (8) 兩個並行搜尋同時發現同一館 session 過期：兩個都要重綁成功，不可有一個 KeyError（Codex review）
+    _http.shared("pubu:TYRL").cookies.clear()
+    request = _http.request
+
+    async def slow(*a, **k):  # 假 transport 不讓出執行權；加網路延遲，兩個搜尋才會同時拿到過期頁
+        await asyncio.sleep(0.01)
+        return await request(*a, **k)
+    _http.request = slow
+    try:
+        a, b = await asyncio.gather(*(pubu._search_one(LIBS[0], "原子習慣", 5) for _ in range(2)), return_exceptions=True)
+    finally:
+        _http.request = request
+    assert all(isinstance(x, list) and len(x) == 4 for x in (a, b)), (a, b)
 
 
 asyncio.run(main())

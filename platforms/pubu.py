@@ -102,7 +102,7 @@ async def _search_one(lib: dict, keyword: str, max_results: int) -> list:
     except NotBound:
         if not reused:
             raise
-        del _bound[c]  # 常駐期間 session 過期：重新綁館一次
+        _bound.pop(c, None)  # 常駐期間 session 過期：重新綁館一次（並行搜尋可能已先移除）
         lib_id = await _bind(c, lib)
         r = await _http.request(c, "GET", f"{BASE}/library/search", params={"query": keyword, "rows": rows})
         return _books(r.text, lib, lib_id, max_results)

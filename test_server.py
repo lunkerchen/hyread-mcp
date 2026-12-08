@@ -130,6 +130,27 @@ try:
 except hyread.RateLimited:
     assert p2.gotos == 0
 hyread._new_page, hyread._open = (lambda: _fake(FakePage())), real_open
+# 挑戰頁自動重載後落在 1015 限流頁：也要記下封鎖（Codex review）
+class Resp:
+    status = 403
+    async def all_headers(self): return {}
+
+
+class ReloadPage(FakePage):
+    def __init__(self):
+        super().__init__(); self.pages = [CHALLENGE, LIMITED]
+    async def goto(self, *a, **k): self.gotos += 1; return Resp()
+    async def content(self): return self.pages.pop(0) if len(self.pages) > 1 else self.pages[0]
+    async def wait_for_timeout(self, *a): pass
+    async def wait_for_load_state(self, *a, **k): pass
+
+hyread._blocked_until, hyread._content = 0, (lambda page: page.content())
+try:
+    asyncio.run(real_open(ReloadPage(), "https://one.ebook.hyread.com.tw/"))
+    raise AssertionError("重載後的 1015 頁應拋 RateLimited")
+except hyread.RateLimited:
+    assert hyread._blocked_until > 0
+
 r = asyncio.run(tool(server.hyread_book_detail)("https://tpml.ebook.hyread.com.tw/bookDetail.jsp?id=3"))
 assert r.get("rate_limited") and r["error"], r
 hyread._blocked_until = 0

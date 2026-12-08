@@ -97,6 +97,7 @@ async def _open(page, url: str, challenge_timeout_ms: int = 30000) -> str:
             html = await _content(page) or html
         except Exception:
             pass
+        _note_rate_limit(0, html)  # 挑戰通過後可能落在 1015 限流頁
     return html
 
 
