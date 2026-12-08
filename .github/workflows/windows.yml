@@ -1,0 +1,59 @@
+name: windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  install-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install (full, with Camoufox)
+        shell: powershell
+        run: .\install.ps1
+      - name: Re-run install (must skip download and succeed)
+        shell: powershell
+        run: .\install.ps1
+      - name: Unit tests
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = $PWD
+          foreach ($f in @('test_server.py') + (Get-ChildItem tests\test_*.py).FullName) {
+            Write-Host "== $f"
+            .\.venv\Scripts\python.exe $f
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+      - name: Camoufox launches the pinned browser
+        shell: pwsh
+        run: |
+          .\.venv\Scripts\python.exe -c @'
+          import asyncio, os, tempfile
+          from camoufox.async_api import AsyncCamoufox
+          from camoufox.pkgman import launch_path
+          exe = launch_path()
+          print("camoufox", exe)
+          assert "158.0.1-beta.41-00000000" in exe and os.path.exists(exe), exe  # install.ps1 裝的版本，不是自動下載的
+          async def main():  # 與 platforms/hyread.py 相同的啟動參數
+              async with AsyncCamoufox(headless=True, persistent_context=True, user_data_dir=tempfile.mkdtemp()) as ctx:
+                  p = await ctx.new_page()
+                  await p.goto("data:text/html,<title>ok</title>")
+                  assert await p.title() == "ok"
+          asyncio.run(main())
+          assert launch_path() == exe, launch_path()
+          '@
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: MCP server starts and lists tools
+        shell: pwsh
+        run: |
+          .\.venv\Scripts\python.exe -c @'
+          import asyncio, server
+          tools = asyncio.run(server.mcp.list_tools())
+          names = {t.name for t in tools}
+          print(sorted(names))
+          assert "ebook_search_all" in names, names
+          '@
+          if ($LASTEXITCODE -ne 0) { exit 1 }

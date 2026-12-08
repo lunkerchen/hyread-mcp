@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![中文](https://img.shields.io/badge/README-繁體中文-green.svg)](README.md)
 [![MCP](https://img.shields.io/badge/MCP-server-blue)](https://github.com/lunkerchen/tw-ebook-mcp)
-[![Platform](https://img.shields.io/badge/Platform-macOS-lightgrey.svg)](https://github.com/lunkerchen/tw-ebook-mcp)
+[![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-lightgrey.svg)](https://github.com/lunkerchen/tw-ebook-mcp)
 
 Search the five e-book platforms of Taiwan's public libraries from your AI agent in one sentence. The same book is merged into one entry that lists every platform and library that holds it, with links and loan status.
 
@@ -23,7 +23,7 @@ This project was named hyread-mcp before. The four `hyread_*` tools still work.
 
 ## Install
 
-You need macOS, [uv](https://docs.astral.sh/uv/), and [Hermes Agent](https://hermes-agent.nousresearch.com) or another MCP client.
+You need macOS or Windows 10/11 x64, [uv](https://docs.astral.sh/uv/), and [Hermes Agent](https://hermes-agent.nousresearch.com) or another MCP client.
 
 ```bash
 git clone https://github.com/lunkerchen/tw-ebook-mcp.git
@@ -40,6 +40,20 @@ If you do not need HyRead, skip the browser download:
 ```
 
 The other four platforms then work as usual. HyRead reports "HyRead 未啟用：未安裝 Camoufox 瀏覽器" in `errors`.
+
+### Windows
+
+In PowerShell:
+
+```powershell
+git clone https://github.com/lunkerchen/tw-ebook-mcp.git
+cd tw-ebook-mcp
+powershell -ExecutionPolicy Bypass -File install.ps1
+```
+
+Add `-NoHyread` to skip HyRead. `install.ps1` does the same steps as `install.sh`. If Hermes is not installed, it prints an MCP config block. Paste it into your MCP client's config file (for example `claude_desktop_config.json` for Claude Desktop).
+
+On Windows the Python path is `.venv\Scripts\python.exe`, not `.venv/bin/python`.
 
 ### Other MCP clients
 
@@ -257,7 +271,7 @@ MCP client
 - Pubu publishes no list of partner libraries. Only the 5 libraries listed on the Ministry of Culture portal are included.
 - HyRead's unified search covers at most 30 libraries. The other township libraries are only in `hyread_search_all_libraries`.
 - Only one process can use the Camoufox profile at a time.
-- Tested on macOS only.
+- Used on macOS. On Windows, GitHub Actions checks the install, the offline tests and that Camoufox starts. HyRead searches have not been run on Windows.
 
 ## Development
 
@@ -271,7 +285,8 @@ tw-ebook-mcp/
 ├── tests/, test_server.py    offline tests (no network)
 ├── scripts/verify            run all offline tests; --live <platform> runs one real search
 ├── scripts/bench             time 5 keywords in a row
-└── install.sh
+├── install.sh                macOS install
+└── install.ps1               Windows install
 ```
 
 ```bash

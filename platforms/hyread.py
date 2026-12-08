@@ -230,7 +230,7 @@ async def _poll_for(page, check, timeout_ms: int, interval_ms: int = 500):
 
 def _load_libids() -> dict:
     """館名 → libid 對照。伺服器上限 30 間：29 公共館（優先序）+ HyRead電子書店。"""
-    libids = json.loads((Path(__file__).parent.parent / "libids.json").read_text())
+    libids = json.loads((Path(__file__).parent.parent / "libids.json").read_text(encoding="utf-8"))
     public = {k: v for k, v in libids.items() if k != "HyRead電子書店"}
     selected = dict(list(public.items())[:29])
     selected["HyRead電子書店"] = "0"
