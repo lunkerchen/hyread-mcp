@@ -1,11 +1,21 @@
-# hyread-mcp
+# tw-ebook-mcp
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![English](https://img.shields.io/badge/README-English-green.svg)](README.en.md)
-[![AI Agent](https://img.shields.io/badge/AI-MCP%20Ready-blue)](https://github.com/lunkerchen/hyread-mcp)
-[![Platform](https://img.shields.io/badge/Platform-macOS-lightgrey.svg)](https://github.com/lunkerchen/hyread-mcp)
+[![AI Agent](https://img.shields.io/badge/AI-MCP%20Ready-blue)](https://github.com/lunkerchen/tw-ebook-mcp)
+[![Platform](https://img.shields.io/badge/Platform-macOS-lightgrey.svg)](https://github.com/lunkerchen/tw-ebook-mcp)
 
-直接在你的 AI Agent 裡查詢台灣公共圖書館 HyRead 電子書館藏 — 一次呼叫搜尋全台 42 個館藏站點。
+直接在你的 AI Agent 裡一次查詢台灣五個公共圖書館電子書平台，並把同一本書合併成一筆，列出各平台、各館的連結與借閱狀態。
+
+| 平台 | 說明 | 需要 Camoufox |
+|------|------|---------------|
+| `hyread` | HyRead One（凌網，30 館統合入口） | 是 |
+| `ebookservice` | 台灣雲端書庫 | 否 |
+| `udn` | udn 讀書館 | 否 |
+| `airiti` | 華藝 iRead | 否 |
+| `pubu` | Pubu | 否 |
+
+原專案名 hyread-mcp；四個 `hyread_*` 工具仍在。
 
 ## 為什麼有這個專案
 
@@ -15,11 +25,12 @@ HyRead（凌網）是台灣公共圖書館電子書平台的事實標準，但**
 
 | 功能 | 說明 |
 |------|------|
-| 🏛️ **30 館一次查詢** | `hyread_search` 對 HyRead One 注入 29 公共圖書館 + 電子書店（伺服器上限 30），約 3-5 秒 |
-| 🔭 **全台 42 站掃描** | `hyread_search_all_libraries` 串行拜訪每個圖書館子網域（避免限流），約 2-3 分鐘 |
-| 📖 **書籍詳情** | `hyread_book_detail` 回傳各館可借狀態（可借閱/借出） |
-| 🛡️ **Cloudflare 免疫** | 使用 [Camoufox](https://github.com/daijro/camoufox)（反偵測 Firefox）— headless、免權限、無視窗 |
-| 🪶 **零基礎設施** | 本地 stdio 執行；無伺服器、無 API key、零成本 |
+| **五平台一鍵搜尋** | `ebook_search_all` 並行查 HyRead、台灣雲端書庫、udn 讀書館、華藝 iRead、Pubu，合併同一本書 |
+| **30 館一次查詢** | `hyread_search` 對 HyRead One 注入 29 公共圖書館 + 電子書店（伺服器上限 30），約 3-5 秒 |
+| **全台 42 站掃描** | `hyread_search_all_libraries` 串行拜訪每個圖書館子網域（避免限流），約 2-3 分鐘 |
+| **書籍詳情** | `hyread_book_detail` 回傳各館可借狀態（可借閱/借出） |
+| **Cloudflare 免疫** | HyRead 使用 [Camoufox](https://github.com/daijro/camoufox)（反偵測 Firefox）— headless、免權限、無視窗 |
+| **零基礎設施** | 本地 stdio 執行；無伺服器、無 API key、零成本 |
 
 ## 架構
 
@@ -27,7 +38,11 @@ HyRead（凌網）是台灣公共圖書館電子書平台的事實標準，但**
 Agent（Hermes 或任何 MCP client）
         │  stdio (JSON-RPC)
         ▼
-server.py (FastMCP)
+server.py (FastMCP) ── merge.py：並行查詢、依 ISBN／書名合併
+        │
+        ├── platforms/ebookservice.py、udn.py、airiti.py、pubu.py：httpx（timeout 15 秒、重試 2 次）
+        │
+        └── platforms/hyread.py
         │  Camoufox headless（持久 profile）
         │  JS 注入 30 館 libid → searchFormSubmit()
         ▼
@@ -36,7 +51,7 @@ HyRead（one.ebook.hyread.com.tw + 42 個 *.ebook.hyread.com.tw）
         └── Cloudflare Turnstile → Camoufox 指紋通過
 ```
 
-關鍵機制：網站把「已選查詢館」只存在頁面狀態（伺服器端不持久化），且伺服器拒絕超過 30 間（`searchLib invalid`）。因此 `hyread_search` 每次提交前先重建 29 個優先公共館 + HyRead 電子書店的 DOM 清單，再讀結果頁。
+HyRead 的關鍵機制：網站把「已選查詢館」只存在頁面狀態（伺服器端不持久化），且伺服器拒絕超過 30 間（`searchLib invalid`）。因此 `hyread_search` 每次提交前先重建 29 個優先公共館 + HyRead 電子書店的 DOM 清單，再讀結果頁。
 
 ## 快速開始
 
@@ -49,17 +64,25 @@ HyRead（one.ebook.hyread.com.tw + 42 個 *.ebook.hyread.com.tw）
 ### 安裝
 
 ```bash
-git clone https://github.com/lunkerchen/hyread-mcp.git
+git clone https://github.com/lunkerchen/tw-ebook-mcp.git
 cd hyread-mcp
 ./install.sh
 ```
 
-腳本會（自動偵測 arm64 / x86_64）：建 venv → 安裝依賴 → 下載 Camoufox 瀏覽器（約 1.3GB）→ 註冊 `hyread` MCP server 到 Hermes。
+腳本會（自動偵測 arm64 / x86_64）：建 venv → 安裝依賴 → 下載 Camoufox 瀏覽器（約 1.3GB，下載後驗證 sha256）→ 註冊 `hyread` MCP server 到 Hermes。
+
+只查 HyRead 以外的四個平台、不想下載 1.3GB 瀏覽器時：
+
+```bash
+./install.sh --no-hyread
+```
+
+`--no-hyread` 跳過 Camoufox 瀏覽器的下載與驗證，其餘步驟相同（Python 套件仍會安裝，體積很小）。這樣安裝後，`ebook_search_all` 的 HyRead 部分會在 `errors` 回報「HyRead 未啟用：未安裝 Camoufox 瀏覽器（install.sh --no-hyread）」，其他四個平台照常回傳；`hyread_*` 工具無法使用。
 
 **重啟 Hermes session**，然後直接說：
 
 ```
-查《原子習慣》HyRead 哪幾間圖書館有
+查《原子習慣》哪些電子書平台有
 ```
 
 ### 手動註冊（其他 MCP client）
@@ -82,7 +105,8 @@ cd hyread-mcp
 
 | 你問 | 背後呼叫 | 回傳 |
 |------|---------|------|
-| 「查《AI 2041》全台哪幾間圖書館有」 | `hyread_search("AI 2041")` | 書單（含館藏連結），~3-5 秒 |
+| 「查《原子習慣》五個平台哪裡有」 | `ebook_search_all("原子習慣")` | 合併後的書單，每本列出各平台各館的連結與借閱狀態 |
+| 「查《AI 2041》HyRead 全台哪幾間圖書館有」 | `hyread_search("AI 2041")` | 書單（含館藏連結），~3-5 秒 |
 | 「查《原子習慣》所有 42 站完整分布」 | `hyread_search_all_libraries("原子習慣")` | 逐站命中/未命中清單，~2-3 分鐘 |
 | 「這本書台北市立圖書館可借嗎」 | `hyread_book_detail(<館內連結>)` | 可借閱/借出狀態 |
 
@@ -97,6 +121,24 @@ HAVE: 臺北市立圖書館 -> ['AI 2041:預見10個未來新世界']
 ```
 
 ## 工具
+
+### ebook_search_all
+
+```
+ebook_search_all(keyword, platforms=None, max_per_library=5, max_results=20)
+```
+
+- `platforms`：可選 `hyread`、`ebookservice`、`udn`、`airiti`、`pubu`；省略時會跳出勾選框讓使用者選平台（客戶端不支援 MCP elicitation、取消或都不勾時全查）；填未知名稱會回 `error`。
+- `max_per_library`：每館最多取幾筆；`max_results`：合併後最多回傳幾本（`count` 為截斷前總數）。
+- 合併：先依有效 ISBN（期刊條碼、ISSN 不算）；沒有 ISBN 時依書名與作者。系列不同集、同刊不同期不會被合併。
+- 排序：書名等於關鍵字的最前，其次書名含關鍵字，同級再依館藏數由多到少。
+- 回傳：
+  - `books`：每本有 `title`、`author`、`publisher`、`isbn`、`holdings`；`holdings` 每筆是 `platform`、`library`、`url`、`status`（哪個平台哪個館、連結、借閱狀態）。
+  - `errors`：查失敗的平台或館（每筆有 `platform`、`library`、`error`）。查失敗不等於 0 筆。
+  - `skipped`：需登入才能搜尋而略過的館（目前是 Pubu 宜蘭縣、澎湖縣），不算失敗。
+  - 另有 `keyword`、`count`、`platforms_queried`。
+
+### HyRead 工具
 
 | 工具 | 說明 | 延遲 |
 |------|------|------|
@@ -148,14 +190,27 @@ HAVE: 臺北市立圖書館 -> ['AI 2041:預見10個未來新世界']
 | `ModuleNotFoundError` | 用了系統 python 而非 venv | 確認 MCP config 的 command 指向 `.venv/bin/python` |
 | 搜尋很慢 | Camoufox 首次啟動 + 30 館查詢本身要時間 | 首次約 10-20 秒（啟動瀏覽器），之後每次查詢 3-5 秒 |
 
+## 已知限制
+
+- **ISBN**：華藝、Pubu、HyRead 的搜尋結果沒有 ISBN，只能靠書名與作者比對合併；書名寫法差異大時可能分成兩筆。
+- **Pubu**：宜蘭縣、澎湖縣需登入才能搜尋，會略過並列在 `skipped`。
+- **借閱狀態**：`status` 只有部分平台提供，沒有就是 `null`。
+- **HyRead 可能被 Cloudflare 限流**（錯誤 1015）：被限流時 `errors` 會寫「約 N 分鐘後恢復」，期間不會再送 HyRead 請求；重試只會延長封鎖，請等到解除。其他四個平台不受影響。
+- **Camoufox**：未安裝時 HyRead 進 `errors`，其他平台照常。持久 profile 同時只能被一個程序使用。
+
 ## 專案結構
 
 ```
-hyread-mcp/
-├── server.py          # MCP server（FastMCP + Camoufox）
-├── libids.json        # 41 館名稱 → libid 對照（從官方 modal dump）；順序即優先序，前 29 間進統合查詢
-├── test_server.py     # 解析與網址檢查的自我檢查（python test_server.py，不連網）
-├── install.sh         # 一鍵安裝（venv + Camoufox + MCP 註冊，自動偵測架構）
+tw-ebook-mcp/
+├── server.py          # MCP 工具定義（FastMCP）
+├── merge.py           # ebook_search_all：並行查詢、合併、排序
+├── platforms/         # 各平台 adapter（hyread、ebookservice、udn、airiti、pubu）與共用 HTTP
+├── libraries.json     # 四個 HTTP 平台的館別代碼（scripts/build_libraries.py 產生）
+├── libids.json        # HyRead 41 館名稱 → libid 對照；順序即優先序，前 29 間進統合查詢
+├── tests/             # 各平台與合併的離線測試
+├── test_server.py     # HyRead 解析與網址檢查的自我檢查（不連網）
+├── scripts/verify     # 執行所有離線測試；--live <平台> 連線實測
+├── install.sh         # 一鍵安裝（venv + Camoufox + MCP 註冊；--no-hyread 跳過 Camoufox）
 ├── requirements.txt
 ├── README.md          # 本檔（繁體中文）
 └── README.en.md       # English
@@ -167,13 +222,14 @@ hyread-mcp/
 - **選館是 session 級**：腳本每次搜尋前重新注入 30 館清單。
 - **借閱/預約**仍需要在各館網站用借書證登入（MCP 暴露館藏，不碰帳號）。
 - **請合理使用**：本工具僅供個人查詢館藏。請勿用於大量抓取、批次掃描全館藏、或任何可能影響 HyRead 服務的行為；HyRead 平台有 Cloudflare 保護自有其理由，保持低頻、禮貌的使用頻率。
+- 非 HyRead 平台同樣請低頻使用，不要批次掃描。
 - Camoufox 瀏覽器快取在 `~/Library/Caches/camoufox`。
 
 ## 致謝
 
 - [Camoufox](https://github.com/daijro/camoufox) — 反偵測 Firefox
 - [Michelle37101/Library-Hyread-Ebook-Searching](https://github.com/Michelle37101/Library-Hyread-Ebook-Searching) — 圖書館子網域清單與技術參考
-- HyRead（凌網知識）— 被查詢的平台
+- HyRead（凌網知識）、台灣雲端書庫、udn 讀書館、華藝 iRead、Pubu — 被查詢的平台
 
 ## License
 

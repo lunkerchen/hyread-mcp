@@ -1,4 +1,5 @@
 fastmcp==3.4.6
+httpx==0.29.0
 camoufox==0.5.4
 beautifulsoup4==4.15.0
 # camoufox 的依賴；版本要跟 install.sh 下載的 Camoufox 瀏覽器相容，所以一起鎖

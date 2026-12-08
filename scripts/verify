@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Fixed verification entry point. Usage: scripts/verify | scripts/verify --live <platform>
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+if [ -n "${PYTHON:-}" ]; then PY="$PYTHON"
+elif [ -x ./.venv/bin/python ]; then PY=./.venv/bin/python
+else PY=python3; fi
+
+if [ "${1:-}" = "--live" ]; then
+  [ -n "${2:-}" ] || { echo "usage: scripts/verify --live <platform>" >&2; exit 1; }
+  exec "$PY" - "$2" <<'PYEOF'
+import asyncio, importlib, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path.cwd()))
+name = sys.argv[1]
+try:
+    mod = importlib.import_module(f"platforms.{name}")
+except ImportError as e:
+    print(f"FAIL: cannot import platforms.{name}: {e}", file=sys.stderr)
+    sys.exit(1)
+
+r = asyncio.run(mod.search("原子習慣", 5))
+books, errors = r.get("books", []), r.get("errors", [])
+print(f"{name}: {len(books)} books, {len(errors)} errors")
+for b in books[:5]:
+    print("  -", b.get("title"))
+for e in errors:
+    print("  ! ", e)
+if not books or errors:
+    print(f"FAIL: {name} live check (need books and no errors)", file=sys.stderr)
+    sys.exit(1)
+print("ok")
+PYEOF
+fi
+
+failed=()
+run() {
+  echo "== $1"
+  # tests/ 下的檔案要能 import 專案根目錄的 platforms、server
+  PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" "$PY" "$1" || failed+=("$1")
+}
+run test_server.py
+for f in tests/test_*.py; do
+  [ -e "$f" ] || continue
+  run "$f"
+done
+
+if [ "${#failed[@]}" -gt 0 ]; then
+  echo "FAILED: ${failed[*]}" >&2
+  exit 1
+fi
+echo "all ok"

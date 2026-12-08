@@ -1,0 +1,98 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <script>
+    var i18nMessage = i18nMessage || {};
+    window.i18nMessage = i18nMessage;
+    i18nMessage.PleaseEnterCorrectContent       = '請輸入正確內容';
+    i18nMessage.purchaseCompleteYourBalanceIs   = '交易完成，您的 儲值金餘額 是 ##{0}##';
+    i18nMessage.Coupon_used                     = '禮券已被使用，請更換其他禮券'; // 禮券已被使用，請更換其他禮券 response 6
+    i18nMessage.this_promocode_end_time_after   = '禮券已經過期，請更換其他禮券'; // 禮券已經過期，請更換其他禮券 response 7
+    i18nMessage.Coupon_limitaion                = '此禮券僅限特定活動使用'; // 此禮券僅限特定活動使用 response 8
+    i18nMessage.Coupon_require_specific_amout   = '此禮券限定 ##{0}## 元以上的訂單使用'; // 此禮券限定 %s 元以上的訂單使用 response 9
+    i18nMessage.Coupon_Exceeding                = '禮券金額超出訂單金額，無法折抵'; // 禮券金額超出訂單金額，無法折抵 response 10
+    i18nMessage.WrongCodePleaseReEnter          = '錯誤的禮券序號，請再確認'; // 錯誤的禮券序號，請再確認 response 586
+    i18nMessage.Coupon_expired                  = '不符合禮券的使用期間'; // 不符合禮券的使用期間 response 587
+    i18nMessage.PromoCodeOverLimit              = '很抱歉，此禮券已被兌換完畢'; // 很抱歉，此禮券已被兌換完畢
+    i18nMessage.this_promocode_end_time_after   = '禮券已經過期，請更換其他禮券'; // 禮券已經過期，請更換其他禮券
+    i18nMessage.PromoCodeOverLimit              = '很抱歉，此禮券已被兌換完畢'; // 很抱歉，此禮券已被兌換完畢
+    i18nMessage.PromoCodeNoActivityEligibility  = '不符合活動資格'; // 不符合活動資格
+    i18nMessage.WrongCodePleaseReEnter          = '錯誤的禮券序號，請再確認'; // 錯誤的禮券序號，請再確認
+    i18nMessage.orderAmountMustBeAtLeast        = '未達最小購買金額 ##{0}##，請再選購更多商品'; // 未達最小購買金額 %s，請再選購更多商品
+    i18nMessage.CouponValidThrough              = '有效期限'; // 有效期限
+    i18nMessage.Redeemed                        = '折抵  '; //折抵
+    i18nMessage.NeedReadUsingTerm               = '請勾選同意服務條款'; //請勾選同意服務條款
+    i18nMessage.More                            = '更多'; //更多
+    i18nMessage.Less                            = '較少'; //更少
+    i18nMessage.productUnableToRedeem01         = '商品已在特價中，無法折抵您選擇的 Promo Code'; //商品已在特價中，無法折抵您選擇的 Promo Code
+    i18nMessage.productUnableToRedeem02         = '商品價格不符合您選擇的 Promo Code 使用條件'; //商品價格不符合您選擇的 Promo Code 使用條件
+    i18nMessage.productUnableToRedeem03         = '此商品不符合您選擇的禮券或 Promo Code 參加條件'; //此商品不符合您選擇的禮券或 Promo Code 參加條件
+    i18nMessage.productUnableToRedeem04         = '實體商品無法折抵您選擇的 Promo Code'; //實體商品無法折抵您選擇的 Promo Code
+    i18nMessage.cartNotEligibleToGold           = '##{0}## 含有其他優惠，無法折抵儲值金' //{product.title}含有其他優惠，無法使用折抵儲值金功能
+    i18nMessage.ShareDone                       = '已完成分享'; //已分享成功
+    i18nMessage.delete_comment                  = '您確定要刪除此留言？'; // 您確定要刪除此留言？
+    i18nMessage.CommentSendfailed               = '發表失敗，請稍後再試'; // 發表失敗，請稍後再試
+    i18nMessage.Processing                      = '處理中'; // 處理中
+    i18nMessage.txt_setting_logout_content      = '您尚未登入Pubu'; // 您尚未登入Pubu
+    i18nMessage.taxCategoryInfo2                = '內含應稅商品';
+
+    i18nMessage.UnexpectedExceptionSpawn        = '未知的錯誤'; // 未知的錯誤
+    i18nMessage.sorryNoMatchFound               = '很抱歉，找不到符合的項目'; // 很抱歉，找不到符合的項目
+    i18nMessage.savedTheProductSuccessful       = '收藏商品成功，以後可以從我的最愛瀏覽';
+    i18nMessage.unsaveSuccess                   = '取消收藏';
+    i18nMessage.copied                          = '已複製'; // 已複製
+    i18nMessage.PromoCodeNoProduct              = '您選擇的商品不符合折抵條件'; // 您選擇的商品不符合折抵條件
+    i18nMessage.FreeExplanation                 = '說明'; // 說明
+    i18nMessage.NoPurchaseForCoporateAccount    = '很抱歉，目前不開放法人會員購買商品，請您登入一般會員帳號';// 很抱歉，目前不開放法人會員購買商品，請您登入一般會員帳號
+    i18nMessage.Refresh                         = '重新整理'; // 重新整理
+    i18nMessage.parentControl_1                 = '隱藏書城、內容庫裡具有年齡限制的內容'; // 隱藏書城、內容庫裡具有年齡限制的內容
+    i18nMessage.disableParentalControlMode      = '已關閉家長監護模式'; // 已关闭家长监护模式
+    i18nMessage.limitOfSelectionUnderXWords     = '限定選取 {0} 以內的文字使用'; // 限定選取 {0} 以內的文字使用
+    i18nMessage.dailyLimitReached               = '超過每日使用次數上限，請隔天再試'; // 超過每日使用次數上限，請隔天再試
+    i18nMessage.thisbooknopreview               = '此書尚未提供試閱'; // 此書尚未提供試閱
+    i18nMessage.send_password_to_email_dia_success       = '請至您的連絡信箱或簡訊確認密碼'; // 已經發送密碼到您的電子郵件
+    i18nMessage.applicableToOrdersOver          = '僅適用 NT${0} 以上的訂單'; // 僅適用 NT$[%s] 以上的訂單
+    
+</script>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type" lang="zh-tw" />
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Cache-Control" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta property="googleClientId" content="91906914108-nbvrcrvu61dv1dah38alavn8cgo25oh4.apps.googleusercontent.com"/>
+    <meta property="googleRedirectUrI" content="https://www.pubu.com.tw/signup/google"/>
+    <meta property="appId" content="8a80a85b8c8007f4018c9ed9730e0000"/>
+    <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
+    <script type="text/javascript" src="https://code.jquery.com/jquery-migrate-1.4.1.min.js"></script>
+<link rel="stylesheet" href="/res/css/library-all.v2.min.css?_v=6.18.0.20261110" />
+    <script type="text/javascript" src="https://static.pubu.tw/js/16940752640/bundles/bookbuffetPlugin.js" ></script>
+<script type="text/javascript" src="https://static.pubu.tw/js/1734315480/bundles/allLibrary.js" ></script>
+<title>桃園市立圖書館(計次借閱) - 電子圖書架</title>
+</head>
+<body>
+<script type="text/javascript">
+$(function(){
+	pu.modules.library.ssoLogin('', '8a80a85b8c8007f4018c9ed9730e0000');
+	$('.js-placeholder').placeholder();
+});
+</script>
+<div class="ssoLogin-group">
+    <form action="https://www.pubu.com.tw/app/8a80a85b8c8007f4018c9ed9730e0000/login" method="post" name="submitForm" id="submitForm">
+                <div class="ssoLoginForm-group">
+                    <div class="col">
+                        <label>
+                            <img id="ssologo" src="https://www.pubu.com.tw/libraryLogo/ssoLogin/tyrl.png">
+                        </label>
+                    </div>
+                    <div class="col">
+                        <label>
+                                    <input name="name" type="text" id="name" placeholder="帳號" class="login js-placeholder">
+                                </label>
+                            <label><input name="password" type="password" autocomplete="off" id="password" placeholder="密碼 " class="login js-placeholder"></label>
+                        <label><input type="submit" value="登入" id="login" class="login"></label>
+                        </div>
+                </div>
+            </form>
+            <div class="copyright extra">Cloud Library powered by <a class="website" href="https://www.pubu.com.tw" target="_blank"> www.pubu.com.tw</a> | 湛天創新科技股份有限公司 Nuazure Innovative Technology Co., Ltd.<br/> Email：<a class="mail" href="mailto:service@pubu.com.tw">service@pubu.com.tw</a> | Copyright2026© pubu.com.tw All Rights Reserved.</div >
+</div>
+</body>
+</html>

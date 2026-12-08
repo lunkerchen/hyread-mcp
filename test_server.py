@@ -1,12 +1,13 @@
 """純函式自我檢查：python test_server.py（不開瀏覽器、不連網）。"""
 import server
+from platforms import hyread
 
 ONE = """<ul>
 <li><a href="/bookDetail.jsp?id=1"><div class="bookCover"><img alt="書名甲"><div class="format"><span>EPUB</span><span>PDF</span></div></div>
 <div class="book-title"><span>書名甲</span></div></a></li>
 <li><a href="/bookDetail.jsp?id=2"><div class="book-title"><span>書名甲</span></div></a></li>
 </ul>"""
-books = server._parse_results(ONE, "https://one.ebook.hyread.com.tw")
+books = hyread._parse_results(ONE, "https://one.ebook.hyread.com.tw")
 assert [b["title"] for b in books] == ["書名甲", "書名甲"], books  # 不含格式標籤；同名不同版本都保留
 assert books[0]["url"] == "https://one.ebook.hyread.com.tw/bookDetail.jsp?id=1", books
 
@@ -16,7 +17,7 @@ LIB = """<a href="/bookDetail.jsp?id=9">首頁推薦書</a>
 <a href="/bookDetail.jsp?id=3"><img alt="#" title="書名乙"></a>
 <h6 class="owl-title"><a href="/bookDetail.jsp?id=3">書名乙</a></h6>
 </div>"""
-books = server._parse_results(LIB, "https://tpml.ebook.hyread.com.tw")
+books = hyread._parse_results(LIB, "https://tpml.ebook.hyread.com.tw")
 assert books == [{"title": "書名乙", "url": "https://tpml.ebook.hyread.com.tw/bookDetail.jsp?id=3"}], books
 
 LIB_DETAIL = """<h1></h1><h3>書名丙</h3><p class="note">作者：某人著</p><p class="note">出版年：2019</p>
@@ -24,84 +25,160 @@ LIB_DETAIL = """<h1></h1><h3>書名丙</h3><p class="note">作者：某人著</p
 <div class="detailbuy"><div class="menudiv"><a data-target="#Collection">臺北市立圖書館</a>
 <div id="Collection" class="collapse in"><font>借閱已滿</font>，目前 <em>8</em> 人預約<input type="button" value="預約"></div></div></div>"""
 u = "https://tpml.ebook.hyread.com.tw/bookDetail.jsp?id=3"
-d = server._parse_detail(LIB_DETAIL, u)
+d = hyread._parse_detail(LIB_DETAIL, u)
 assert (d["title"], d["author"], d["publisher"], d["published"], d["isbn"]) == ("書名丙", "某人著", "某社", "2019", "978"), d
 assert d["libraries"] == [{"library": "臺北市立圖書館", "status": "借閱已滿 ，目前 8 人預約", "url": u}], d
 
 ONE_DETAIL = """<h3 class="name">書名丁</h3><ul><li><span>作者：</span> 某人</li><li><span>出版日期：</span>2020</li></ul>
 <table class="scroltable"><tr><th>館</th><th>狀態</th></tr>
 <tr><td>新北市立圖書館</td><td>可借閱</td><td><a href="https://tphcc.ebook.hyread.com.tw/bookDetail.jsp?id=4">前往</a></td></tr></table>"""
-d = server._parse_detail(ONE_DETAIL, "https://one.ebook.hyread.com.tw/bookDetail.jsp?id=4")
+d = hyread._parse_detail(ONE_DETAIL, "https://one.ebook.hyread.com.tw/bookDetail.jsp?id=4")
 assert (d["title"], d["author"], d["published"]) == ("書名丁", "某人", "2020"), d
 assert d["libraries"] == [{"library": "新北市立圖書館", "status": "可借閱",
                            "url": "https://tphcc.ebook.hyread.com.tw/bookDetail.jsp?id=4"}], d
 
 COVER_FIRST = """<a href="/bookDetail.jsp?id=5"><img alt="封面替代文字"></a>
 <a href="/bookDetail.jsp?id=5"><div class="book-title">書名戊</div></a>"""
-assert server._parse_results(COVER_FIRST, "https://one.ebook.hyread.com.tw")[0]["title"] == "書名戊"  # 書名優先於封面 alt
+assert hyread._parse_results(COVER_FIRST, "https://one.ebook.hyread.com.tw")[0]["title"] == "書名戊"  # 書名優先於封面 alt
 
 for html in ('<a href="/bookDetail.jsp?id=6"><img alt="封面"><div class="format"><span>EPUB</span></div></a>'
              '<a href="/bookDetail.jsp?id=6">光</a>',
              '<a href="/bookDetail.jsp?id=6">光</a><a href="/bookDetail.jsp?id=6"><img alt="封面"></a>'):
-    assert server._parse_results(html, "https://x") == [{"title": "光", "url": "https://x/bookDetail.jsp?id=6"}], html  # 單字書名；格式標籤不是書名
-assert server._parse_results('<a href="/bookDetail.jsp?id=7"><img alt="#"></a><a href="/bookDetail.jsp?id=7">-</a>', "https://x") == []
+    assert hyread._parse_results(html, "https://x") == [{"title": "光", "url": "https://x/bookDetail.jsp?id=6"}], html  # 單字書名；格式標籤不是書名
+assert hyread._parse_results('<a href="/bookDetail.jsp?id=7"><img alt="#"></a><a href="/bookDetail.jsp?id=7">-</a>', "https://x") == []
 
-assert server._hyread_host("https://tpml.ebook.hyread.com.tw/bookDetail.jsp?id=3") == "tpml.ebook.hyread.com.tw"
+assert hyread._hyread_host("https://tpml.ebook.hyread.com.tw/bookDetail.jsp?id=3") == "tpml.ebook.hyread.com.tw"
 for bad in ("https://one.ebook.hyread.com.tw.evil.com/x", "http://one.ebook.hyread.com.tw/x",
             "file:///etc/passwd", "http://[broken/x", "https://[broken/x", "https://evil.com/?https://one.ebook.hyread.com.tw"):
-    assert server._hyread_host(bad) is None, bad
+    assert hyread._hyread_host(bad) is None, bad
 
-assert list(server._load_libids())[:6] == ["臺北市立圖書館", "新北市立圖書館", "桃園市立圖書館",
+assert list(hyread._load_libids())[:6] == ["臺北市立圖書館", "新北市立圖書館", "桃園市立圖書館",
                                             "臺中市立圖書館", "臺南市立圖書館", "高雄市立圖書館"]
-assert len(server._load_libids()) == 30
+assert len(hyread._load_libids()) == 30
 # ---- 錯誤路徑（假分頁，不開瀏覽器）
 import asyncio
 
 CHALLENGE = "<title>Just a moment...</title>"
-
-
-class FakePage:
-    url = "https://one.ebook.hyread.com.tw/"
-
-    async def close(self): pass
-    async def wait_for_selector(self, *a, **k): pass
-    async def evaluate(self, *a, **k): return True
+RESULT = '<a href="/bookDetail.jsp?id=1"><div class="book-title">書名甲</div></a>'
+LIMITED = "<title>Access denied | one.ebook.hyread.com.tw used Cloudflare to restrict access</title>error code: 1015"
 
 
 async def _fake(value):
     return value
 
 tool = lambda t: getattr(t, "fn", t)
-server._new_page = lambda: _fake(FakePage())
-server._sync_mylibs = lambda *a: _fake(None)
+real_open = hyread._open
 
-server._open = lambda *a, **k: _fake(CHALLENGE)
-r = asyncio.run(tool(server.hyread_search)("x"))
-assert r["cf_blocked"] and r["error"] and "count" not in r, r  # 首頁被擋：不送查詢、不回 0 筆
+
+class FakePage:
+    url = "https://one.ebook.hyread.com.tw/"
+
+    def __init__(self, responses=()):
+        self.responses, self.posts, self.gotos = list(responses), 0, 0
+
+    def is_closed(self): return False
+    async def close(self): pass
+    async def wait_for_selector(self, *a, **k): pass
+    async def goto(self, *a, **k): self.gotos += 1
+
+    async def evaluate(self, js, arg=None):
+        self.posts += 1
+        r = self.responses.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
+def run_search(*pages):
+    """依序把 pages 當常駐分頁；回傳 (結果, 重開首頁次數)。"""
+    queue, opened = list(pages), []
+    hyread._one_page = None
+    hyread._new_page = lambda: _fake(queue.pop(0))
+    hyread._open = lambda page, url, **k: (opened.append(url), _fake("<html></html>"))[1]
+    return asyncio.run(tool(server.hyread_search)("x")), len(opened)
+
+hyread._blocked_until = 0
+r, _ = run_search(FakePage([(200, "", RESULT)]))
+assert r["count"] == 1 and r["books"][0]["title"] == "書名甲" and "error" not in r, r
+r, _ = run_search(FakePage([(200, "", "<p>查無資料</p>")]))
+assert r["count"] == 0 and "error" not in r, r  # 真的查無
+r, _ = run_search(FakePage([(200, "", "<html>系統維護中</html>")]))
+assert r.get("error") == "結果頁格式不符" and "count" not in r, r  # 看不懂的頁面不可回報成 0 筆
+r, reopened = run_search(FakePage([(403, "", CHALLENGE), (200, "", RESULT)]))
+assert r["count"] == 1 and reopened == 1, (r, reopened)  # 挑戰過期：重開首頁後重送一次
+r, _ = run_search(FakePage([(403, "", CHALLENGE), (403, "", CHALLENGE)]))
+assert r["cf_blocked"] and r.get("error") and "count" not in r, r
+r, _ = run_search(FakePage([RuntimeError("Target closed")]), FakePage([(200, "", RESULT)]))
+assert r["count"] == 1, r  # 常駐分頁掛了：換新分頁重來
+
+class CamoufoxNotInstalled(FileNotFoundError): pass  # 與 camoufox.exceptions 同名；install.sh --no-hyread 時會拋
+
+r, _ = run_search(FakePage([CamoufoxNotInstalled("browser missing")]))
+assert r.get("error") == "HyRead 未啟用：未安裝 Camoufox 瀏覽器（install.sh --no-hyread）", r
+
+# 限流：回報解除時間；期間不再送任何請求（重試只會延長封鎖）
+page = FakePage([(429, "3331", LIMITED)])
+r, _ = run_search(page)
+assert r.get("rate_limited") and "56 分鐘" in r["error"] and "count" not in r, r
+hyread._one_page = page
+r = asyncio.run(tool(server.hyread_search)("y"))
+assert r.get("rate_limited") and page.posts == 1, (r, page.posts)
+p2 = FakePage()
+try:
+    asyncio.run(real_open(p2, "https://tpml.ebook.hyread.com.tw/"))
+    raise AssertionError("限流期間 _open 應拋 RateLimited")
+except hyread.RateLimited:
+    assert p2.gotos == 0
+hyread._new_page, hyread._open = (lambda: _fake(FakePage())), real_open
+r = asyncio.run(tool(server.hyread_book_detail)("https://tpml.ebook.hyread.com.tw/bookDetail.jsp?id=3"))
+assert r.get("rate_limited") and r["error"], r
+hyread._blocked_until = 0
+
+hyread._new_page = lambda: _fake(FakePage())
+hyread._sync_mylibs = lambda *a: _fake(None)
+hyread._open = lambda *a, **k: _fake(CHALLENGE)
 r = asyncio.run(tool(server.hyread_search_all_libraries)("x"))
 errs = [e["error"] for e in r["errors"]]
 assert errs[:3] == ["CF challenge"] * 3 and set(errs[3:]) == {"skipped: Cloudflare blocking"}, errs
-assert len(errs) == len(server.LIBRARIES) and not r["libraries_without"], r
+assert len(errs) == len(hyread.LIBRARIES) and not r["libraries_without"], r
 
-server._open = lambda *a, **k: _fake("<html></html>")
-server._poll_for = lambda *a, **k: _fake("<html></html>")  # 一直沒到結果頁
-r = asyncio.run(tool(server.hyread_search)("x"))
-assert r.get("error") == "查詢逾時（未到結果頁）" and "count" not in r, r  # 逾時不可回報成 0 筆
+# ---- camoufox 不可用：search() 回 errors，不可變成 0 本書
+import sys
 
-FakePage.url = "https://one.ebook.hyread.com.tw/?from=searchList.jsp"  # 還在首頁，只是網址字串含 searchList.jsp
-server._poll_for = lambda *a, **k: _fake('<a href="/bookDetail.jsp?id=9">首頁推薦書</a>')
-r = asyncio.run(tool(server.hyread_search)("x"))
-assert r.get("error") and "count" not in r, r
+saved = {k: sys.modules.get(k) for k in ("camoufox", "camoufox.async_api")}
+sys.modules["camoufox"] = sys.modules["camoufox.async_api"] = None  # import 會拋 ImportError
+try:
+    r = asyncio.run(hyread.search("x", 5))
+finally:
+    for k, v in saved.items():
+        if v is None:
+            sys.modules.pop(k, None)
+        else:
+            sys.modules[k] = v
+assert r == {"books": [], "errors": [{"library": "HyRead", "error": "HyRead 未啟用：未安裝 Camoufox"}]}, r
+
+# ---- ebook_search_all 沒指定 platforms 時問使用者（elicitation）
+from fastmcp.server.elicitation import AcceptedElicitation, CancelledElicitation
+
+calls = []
+import merge
+merge.search_all = lambda kw, platforms, *a: (calls.append(platforms), _fake({"platforms": platforms}))[1]
 
 
-class BouncePage(FakePage):  # 到了結果頁，等載入時又被導回首頁
-    url = "https://one.ebook.hyread.com.tw/searchList.jsp"
+class Ctx:
+    def __init__(self, reply): self.reply, self.asked = reply, 0
 
-    async def wait_for_load_state(self, *a, **k):
-        self.url = "https://one.ebook.hyread.com.tw/?from=searchList.jsp"
+    async def elicit(self, *a, **k):
+        self.asked += 1
+        if isinstance(self.reply, Exception):
+            raise self.reply
+        return self.reply
 
-server._new_page = lambda: _fake(BouncePage())
-server._content = lambda page: _fake('<a href="/bookDetail.jsp?id=9">首頁推薦書</a>')
-r = asyncio.run(tool(server.hyread_search)("x"))
-assert r.get("error") and "count" not in r, r
+f = tool(server.ebook_search_all)
+c = Ctx(AcceptedElicitation(data=["udn", "pubu"]))
+assert asyncio.run(f("x", ctx=c))["platforms"] == ["udn", "pubu"] and c.asked == 1
+c = Ctx(AcceptedElicitation(data=["udn"]))
+assert asyncio.run(f("x", platforms=["airiti"], ctx=c))["platforms"] == ["airiti"] and c.asked == 0  # 有指定就不問
+for reply in (AcceptedElicitation(data=[]), CancelledElicitation(), RuntimeError("elicitation not supported")):
+    assert asyncio.run(f("x", ctx=Ctx(reply)))["platforms"] is None, reply  # 沒勾、取消、不支援 → 全查
 print("ok")
