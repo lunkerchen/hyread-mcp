@@ -65,7 +65,7 @@ HyRead key mechanism: the site keeps the selected-library list in page state onl
 
 ```bash
 git clone https://github.com/lunkerchen/tw-ebook-mcp.git
-cd hyread-mcp
+cd tw-ebook-mcp
 ./install.sh
 ```
 
@@ -91,8 +91,8 @@ Find 原子習慣 on the Taiwan e-book platforms
 {
   "mcpServers": {
     "hyread": {
-      "command": "/path/to/hyread-mcp/.venv/bin/python",
-      "args": ["/path/to/hyread-mcp/server.py"],
+      "command": "/path/to/tw-ebook-mcp/.venv/bin/python",
+      "args": ["/path/to/tw-ebook-mcp/server.py"],
       "timeout": 900
     }
   }

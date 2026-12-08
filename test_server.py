@@ -124,8 +124,12 @@ r, reopened = run_search(FakePage([(403, "", CHALLENGE), (200, "", RESULT)]))
 assert r["count"] == 1 and reopened == 1, (r, reopened)  # 挑戰過期：重開首頁後重送一次
 r, _ = run_search(FakePage([(403, "", CHALLENGE), (403, "", CHALLENGE)]))
 assert r["cf_blocked"] and r.get("error") and "count" not in r, r
-r, _ = run_search(FakePage([RuntimeError("Target closed")]), FakePage([(200, "", RESULT)]))
-assert r["count"] == 1, r  # 常駐分頁掛了：換新分頁重來
+closed = []
+class ClosingPage(FakePage):
+    async def close(self): closed.append(self)
+broken = ClosingPage([RuntimeError("fetch failed")])
+r, _ = run_search(broken, FakePage([(200, "", RESULT)]))
+assert r["count"] == 1 and closed == [broken], (r, closed)  # 常駐分頁出錯：先關掉再換新分頁（Codex review：不可留下分頁）
 
 class CamoufoxNotInstalled(FileNotFoundError): pass  # 與 camoufox.exceptions 同名；install.sh --no-hyread 時會拋
 

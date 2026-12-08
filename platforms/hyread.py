@@ -264,6 +264,11 @@ async def hyread_search(keyword: str, max_results: int = 20) -> dict:
                 if type(e).__name__ == "CamoufoxNotInstalled":  # 只裝套件沒下載瀏覽器，重試無用
                     return {"keyword": keyword, "error": "HyRead 未啟用：未安裝 Camoufox 瀏覽器（install.sh --no-hyread）",
                             "cf_blocked": False}
+                if _one_page is not None:  # 丟掉前先關，常駐程序反覆出錯時才不會累積分頁
+                    try:
+                        await _one_page.close()
+                    except Exception:
+                        pass
                 _one_page = None
                 if attempt:
                     return {"keyword": keyword, "error": f"查詢失敗：{str(e)[:80]}", "cf_blocked": False}

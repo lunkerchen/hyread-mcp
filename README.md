@@ -65,7 +65,7 @@ HyRead 的關鍵機制：網站把「已選查詢館」只存在頁面狀態（�
 
 ```bash
 git clone https://github.com/lunkerchen/tw-ebook-mcp.git
-cd hyread-mcp
+cd tw-ebook-mcp
 ./install.sh
 ```
 
@@ -91,8 +91,8 @@ cd hyread-mcp
 {
   "mcpServers": {
     "hyread": {
-      "command": "/path/to/hyread-mcp/.venv/bin/python",
-      "args": ["/path/to/hyread-mcp/server.py"],
+      "command": "/path/to/tw-ebook-mcp/.venv/bin/python",
+      "args": ["/path/to/tw-ebook-mcp/server.py"],
       "timeout": 900
     }
   }
