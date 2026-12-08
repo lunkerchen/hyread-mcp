@@ -57,6 +57,16 @@ assert len(titles["原子習慣"]["holdings"]) == 2 and titles["原子習慣"]["
 # 「習慣」兩本作者不同（甲、乙）：不合併
 assert r["count"] == 3, r
 
+# 2b. HyRead One 依出版時間新到舊排，原書可能在 20 筆之後：要整批交給合併，排序後才截斷
+async def hyread_29(keyword, max_results):
+    books = [B("hyread", "HyRead One（30 館）", f"新書{i}：原子習慣的應用") for i in range(28)]
+    books.append(B("hyread", "HyRead One（30 館）", "原子習慣:細微改變帶來巨大成就的實證法則"))
+    return {"books": books[:max_results], "errors": []}  # 與真的 hyread.search 一樣依 max_results 截斷
+setup(hyread=hyread_29)
+r = run()
+assert r["books"][0]["title"] == "原子習慣:細微改變帶來巨大成就的實證法則", r["books"][:3]
+assert r["count"] == 29 and len(r["books"]) == 20, r["count"]
+
 # 3. 一個平台丟例外、一個逾時：其他平台照常，兩者各進 errors 一筆
 setup(ebookservice=fake([B("ebookservice", "臺北", "書A", isbn="1")]), udn=fake(exc=RuntimeError("boom")),
       airiti=fake(hang=True))
@@ -152,7 +162,7 @@ setup(ebookservice=fake([B("ebookservice", "L", "三體問題導論", "甲", "1"
                          B("ebookservice", "L", "三體：地球往事", "劉慈欣", "2")]))
 r = asyncio.run(merge.search_all("三體"))
 assert r["books"][0]["title"] == "三體：地球往事", r
-# hyread 收到 max_results，其餘平台收到 max_per_library
+# hyread 不截斷（None，合併後才截），其餘平台收到 max_per_library
 seen = {}
 def spy(n):
     async def search(keyword, max_results):
@@ -161,7 +171,7 @@ def spy(n):
     return search
 setup(**{n: spy(n) for n in MODS})
 run(max_per_library=3, max_results=7)
-assert seen == {"hyread": 7, "ebookservice": 3, "udn": 3, "airiti": 3, "pubu": 3}, seen
+assert seen == {"hyread": None, "ebookservice": 3, "udn": 3, "airiti": 3, "pubu": 3}, seen
 
 # 11. 橋書：只有系列名的《天丹虎飛》不可把兩本不同副標的書串成同一組（兩種輸入順序）
 A, X, Y = "天丹虎飛", "天丹虎飛：雙蛇抱杖平行畢典", "天丹虎飛：黃金小鎮黃金心"

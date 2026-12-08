@@ -123,7 +123,8 @@ async def search_all(keyword: str, platforms: list[str] | None = None, max_per_l
         return {"error": f"未知平台：{', '.join(unknown)}，可用：{', '.join(PLATFORMS)}"}
 
     async def one(name):
-        n = max_results if name == "hyread" else max_per_library  # hyread 是單一入口，不分館
+        # hyread 是單一入口、一次回全部且依出版時間排序：整批交給合併，排序後才截斷，否則舊的原書會被切掉
+        n = None if name == "hyread" else max_per_library
         kws = [keyword]
         if name in TAI_SPLIT:
             kws = list(dict.fromkeys([keyword.replace("臺", "台"), keyword.replace("台", "臺")]))
