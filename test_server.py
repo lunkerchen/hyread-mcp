@@ -70,11 +70,20 @@ tool = lambda t: getattr(t, "fn", t)
 real_open = hyread._open
 
 
+class FakeContext:
+    def __init__(self, mylibs=""):
+        self.jar = [{"name": "mylibs", "value": mylibs}] if mylibs else []
+
+    async def cookies(self, *a): return self.jar
+    async def add_cookies(self, cookies): self.jar = cookies
+
+
 class FakePage:
     url = "https://one.ebook.hyread.com.tw/"
 
     def __init__(self, responses=()):
         self.responses, self.posts, self.gotos = list(responses), 0, 0
+        self.context = FakeContext()
 
     def is_closed(self): return False
     async def close(self): pass
@@ -98,10 +107,17 @@ def run_search(*pages):
     return asyncio.run(tool(server.hyread_search)("x")), len(opened)
 
 hyread._blocked_until = 0
-r, _ = run_search(FakePage([(200, "", RESULT)]))
+page = FakePage([(200, "", RESULT)])
+r, _ = run_search(page)
+want = "#".join(hyread._load_libids().values())
+assert page.posts == 1 and [(c["name"], c["value"], c["httpOnly"]) for c in page.context.jar] == [
+    ("mylibs", want.replace("#", "%23"), True)], page.context.jar  # 查詢館寫進 cookie，不呼叫 myLib.jsp（連打會被限流）
 assert r["count"] == 1 and r["books"][0]["title"] == "書名甲" and "error" not in r, r
-r, _ = run_search(FakePage([(200, "", "<p>查無資料</p>")]))
+NONE = '<div class="bookList"> <h3>您選的圖書館查無結果 </h3> </div>'  # 2026-12-09 真實查無頁的結構
+r, _ = run_search(FakePage([(200, "", NONE)]))
 assert r["count"] == 0 and "error" not in r, r  # 真的查無
+r, _ = run_search(FakePage([(200, "", '<script>var msg="查無";</script><div class="bookList"></div>')]))
+assert r.get("error") == "結果頁格式不符", r  # 「查無」出現在結果區塊外不算
 r, _ = run_search(FakePage([(200, "", "<html>系統維護中</html>")]))
 assert r.get("error") == "結果頁格式不符" and "count" not in r, r  # 看不懂的頁面不可回報成 0 筆
 r, reopened = run_search(FakePage([(403, "", CHALLENGE), (200, "", RESULT)]))

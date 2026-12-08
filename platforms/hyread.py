@@ -212,16 +212,17 @@ def _load_libids() -> dict:
 
 
 async def _sync_mylibs(page, libids: dict) -> None:
-    """查詢館存在 mylibs cookie（myLib.jsp）；詳情頁借閱資訊只列這些館。cookie 已一致就不重送 31 個請求。"""
+    """查詢館存在 mylibs cookie：搜尋與詳情頁只看這些館，表單送的 searchLib 只會和它取交集（2026-12-09 實測）。
+
+    網站介面用 myLib.jsp 每館一個請求寫入；連打 31 次會觸發 Cloudflare 1015 限流（2026-12-09 實測第 10 次起 429），
+    所以直接寫入同格式的 cookie，不送任何請求。
+    """
     mylibs = next((unquote(c["value"]) for c in await page.context.cookies(BASE_URL) if c["name"] == "mylibs"), "")
     if set(mylibs.split("#")) == set(libids.values()):
         return
-    if urlparse(page.url).hostname != urlparse(BASE_URL).hostname:
-        await _open(page, BASE_URL + "/")  # fetch 要同源
-    await page.evaluate("""async (ids) => {
-        await fetch('/Template/GO/ajax/myLib.jsp?act=delall');
-        for (const id of ids) await fetch('/Template/GO/ajax/myLib.jsp?act=add&libid=' + id);
-    }""", list(libids.values()))
+    await page.context.add_cookies([{
+        "name": "mylibs", "value": quote("#".join(libids.values()), safe=""), "domain": urlparse(BASE_URL).hostname,
+        "path": "/", "expires": time.time() + 365 * 86400, "httpOnly": True, "secure": True, "sameSite": "Lax"}])
 
 
 
@@ -236,6 +237,7 @@ async def _one():
         html = await _open(_one_page, BASE_URL + "/")
         if _is_challenged(html):
             raise RuntimeError("Cloudflare 驗證未通過")
+    await _sync_mylibs(_one_page, _load_libids())  # cookie 已一致時不做事
     return _one_page
 
 
@@ -271,7 +273,8 @@ async def hyread_search(keyword: str, max_results: int = 20) -> dict:
                 await _open(page, BASE_URL + "/")
                 continue
             books = _parse_results(html, BASE_URL)
-            if not books and "查無" not in html and "沒有符合" not in html:  # 不可把看不懂的頁面回報成 0 筆
+            listing = BeautifulSoup(html, "html.parser").select_one(".bookList")  # 結果與「查無結果」都在這個區塊
+            if not books and "查無" not in _text(listing):  # 不可把看不懂的頁面回報成 0 筆
                 return {"keyword": keyword, "error": "結果頁格式不符", "cf_blocked": False}
             return {"keyword": keyword, "count": len(books), "books": books[:max_results], "cf_blocked": False,
                     "libraries_queried": len(libids)}
