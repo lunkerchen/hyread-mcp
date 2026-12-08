@@ -235,4 +235,21 @@ c = Ctx(AcceptedElicitation(data=["udn"]))
 assert asyncio.run(f("x", platforms=["airiti"], ctx=c))["platforms"] == ["airiti"] and c.asked == 0  # 有指定就不問
 for reply in (AcceptedElicitation(data=[]), CancelledElicitation(), RuntimeError("elicitation not supported")):
     assert asyncio.run(f("x", ctx=Ctx(reply)))["platforms"] is None, reply  # 沒勾、取消、不支援 → 全查
+
+# ---- 閒置自動關閉 Camoufox（釋放約 1–1.5 GB）：最後一次使用後 IDLE_CLOSE 秒才關；期間再用就重新計時
+class FakeCmfx:
+    closed = 0
+    async def __aexit__(self, *a): FakeCmfx.closed += 1
+
+async def idle():
+    hyread.IDLE_CLOSE = 0.05
+    hyread._browser_state, hyread._one_page = (FakeCmfx(), None), FakePage()
+    hyread._touch()
+    await asyncio.sleep(0.03)
+    hyread._touch()  # 還在用：重新計時
+    await asyncio.sleep(0.03)
+    assert FakeCmfx.closed == 0 and hyread._browser_state, "閒置未滿就關了"
+    await asyncio.sleep(0.05)
+    assert FakeCmfx.closed == 1 and hyread._browser_state is None and hyread._one_page is None
+asyncio.run(idle())
 print("ok")

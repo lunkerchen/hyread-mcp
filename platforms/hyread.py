@@ -42,6 +42,30 @@ _one_page = None  # 常駐在 HyRead One 首頁的分頁：搜尋在頁內 POST�
 _blocked_until = 0.0  # Cloudflare 1015 限流到何時（epoch 秒）；期間不再送請求，免得延長封鎖
 
 
+IDLE_CLOSE = 600  # 秒：最後一次使用後閒置這麼久就關掉 Camoufox（常駐約 1–1.5 GB）；下次 HyRead 搜尋多約 5 秒重開
+_idle_task = None
+
+
+def _touch() -> None:
+    """每次用到瀏覽器就重新計時。"""
+    global _idle_task
+    if _idle_task:
+        _idle_task.cancel()
+    _idle_task = asyncio.get_running_loop().create_task(_close_when_idle())
+
+
+async def _close_when_idle() -> None:
+    global _browser_state, _one_page
+    await asyncio.sleep(IDLE_CLOSE)
+    async with _browser_lock:
+        state, _browser_state, _one_page = _browser_state, None, None
+    if state:
+        try:
+            await state[0].__aexit__(None, None, None)
+        except Exception:
+            pass
+
+
 class RateLimited(Exception):
     """Cloudflare 1015：這個 IP 被 HyRead 限流。重試無效，只能等。"""
 
@@ -63,6 +87,7 @@ def _note_rate_limit(status: int, html: str, retry_after: str = "") -> None:
 async def _new_page():
     """開新分頁；瀏覽器未啟動或已死就（重）啟動。"""
     global _browser_state
+    _touch()
     async with _browser_lock:  # 併發呼叫不可各自啟動 Camoufox 搶同一個 profile
         if _browser_state:
             try:
@@ -232,6 +257,7 @@ async def _sync_mylibs(page, libids: dict) -> None:
 async def _one():
     """取得常駐分頁（已在 HyRead One 首頁、已過 Cloudflare）；沒有或已關閉就開新的。"""
     global _one_page
+    _touch()
     async with _one_lock:
         if _one_page is None or _one_page.is_closed():
             _one_page = await _new_page()
