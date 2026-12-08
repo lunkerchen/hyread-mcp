@@ -37,6 +37,7 @@ LIBRARIES = [
 
 _browser_state = None  # (AsyncCamoufox, context) — keep the context manager alive
 _browser_lock = asyncio.Lock()
+_one_lock = asyncio.Lock()  # 併發搜尋不可各自開常駐分頁（外洩分頁、同時導覽同一頁）
 _one_page = None  # 常駐在 HyRead One 首頁的分頁：搜尋在頁內 POST，不必每次開頁、過挑戰
 _blocked_until = 0.0  # Cloudflare 1015 限流到何時（epoch 秒）；期間不再送請求，免得延長封鎖
 
@@ -231,14 +232,15 @@ async def _sync_mylibs(page, libids: dict) -> None:
 async def _one():
     """取得常駐分頁（已在 HyRead One 首頁、已過 Cloudflare）；沒有或已關閉就開新的。"""
     global _one_page
-    if _one_page is None or _one_page.is_closed():
-        _one_page = await _new_page()
-    if urlparse(_one_page.url).hostname != urlparse(BASE_URL).hostname:
-        html = await _open(_one_page, BASE_URL + "/")
-        if _is_challenged(html):
-            raise RuntimeError("Cloudflare 驗證未通過")
-    await _sync_mylibs(_one_page, _load_libids())  # cookie 已一致時不做事
-    return _one_page
+    async with _one_lock:
+        if _one_page is None or _one_page.is_closed():
+            _one_page = await _new_page()
+        if urlparse(_one_page.url).hostname != urlparse(BASE_URL).hostname:
+            html = await _open(_one_page, BASE_URL + "/")
+            if _is_challenged(html):
+                raise RuntimeError("Cloudflare 驗證未通過")
+        await _sync_mylibs(_one_page, _load_libids())  # cookie 已一致時不做事
+        return _one_page
 
 
 # 與首頁 searchFormSubmit() 送出的表單相同：keyword + searchLib（libid 以 # 串接，伺服器上限 30 館）

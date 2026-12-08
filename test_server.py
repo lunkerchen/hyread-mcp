@@ -136,6 +136,19 @@ class CamoufoxNotInstalled(FileNotFoundError): pass  # 與 camoufox.exceptions �
 r, _ = run_search(FakePage([CamoufoxNotInstalled("browser missing")]))
 assert r.get("error") == "HyRead 未啟用：未安裝 Camoufox 瀏覽器（install.sh --no-hyread）", r
 
+# 兩個搜尋同時初始化常駐分頁：只能開一個分頁（Codex review：不可外洩分頁、不可同時導覽同一頁）
+made = []
+async def slow_new_page():
+    await asyncio.sleep(0.01)
+    made.append(FakePage([(200, "", RESULT)] * 2))
+    return made[-1]
+hyread._one_page, hyread._new_page = None, slow_new_page
+hyread._open = lambda *a, **k: _fake("<html></html>")
+async def two():
+    return await asyncio.gather(tool(server.hyread_search)("x"), tool(server.hyread_search)("y"))
+a, b = asyncio.run(two())
+assert len(made) == 1 and a["count"] == b["count"] == 1, (len(made), a, b)
+
 # 限流：回報解除時間；期間不再送任何請求（重試只會延長封鎖）
 page = FakePage([(429, "3331", LIMITED)])
 r, _ = run_search(page)
