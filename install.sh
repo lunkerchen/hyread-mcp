@@ -55,6 +55,8 @@ if [ "$WITH_HYREAD" = 1 ]; then
     # point the active-version config at this install
     mkdir -p "$CAMOUFOX_CACHE"
     echo "{\"active_version\": \"browsers/official/${CAMOUFOX_VER}-00000000\"}" > "$CAMOUFOX_CACHE/config.json"
+    # 沒有這個旗標，camoufox 會把快取當成舊版格式整個刪掉，再自動下載最新版
+    touch "$CAMOUFOX_CACHE/.0.5_FLAG"
   else
     echo "    already installed"
   fi

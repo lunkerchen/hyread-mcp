@@ -1,0 +1,55 @@
+name: windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  install-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install (full, with Camoufox)
+        shell: powershell
+        run: .\install.ps1
+      - name: Unit tests
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = $PWD
+          foreach ($f in @('test_server.py') + (Get-ChildItem tests\test_*.py).FullName) {
+            Write-Host "== $f"
+            .\.venv\Scripts\python.exe $f
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+      - name: Camoufox launches the pinned browser
+        shell: pwsh
+        run: |
+          .\.venv\Scripts\python.exe -c @'
+          import asyncio
+          from camoufox.async_api import AsyncCamoufox
+          from camoufox.pkgman import installed_verstr
+          async def main():
+              async with AsyncCamoufox(headless=True) as b:
+                  p = await b.new_page()
+                  await p.goto("data:text/html,<title>ok</title>")
+                  assert await p.title() == "ok"
+          asyncio.run(main())
+          v = installed_verstr()
+          print("camoufox", v)
+          assert v.startswith("158.0.1"), v
+          '@
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: MCP server starts and lists tools
+        shell: pwsh
+        run: |
+          .\.venv\Scripts\python.exe -c @'
+          import asyncio, server
+          tools = asyncio.run(server.mcp.list_tools())
+          names = {t.name for t in tools}
+          print(sorted(names))
+          assert "ebook_search_all" in names, names
+          '@
+          if ($LASTEXITCODE -ne 0) { exit 1 }

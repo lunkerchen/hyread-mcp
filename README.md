@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![English](https://img.shields.io/badge/README-English-green.svg)](README.en.md)
 [![MCP](https://img.shields.io/badge/MCP-server-blue)](https://github.com/lunkerchen/tw-ebook-mcp)
-[![Platform](https://img.shields.io/badge/Platform-macOS-lightgrey.svg)](https://github.com/lunkerchen/tw-ebook-mcp)
+[![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-lightgrey.svg)](https://github.com/lunkerchen/tw-ebook-mcp)
 
 在 AI agent 裡用一句話查遍台灣公共圖書館的五個電子書平台。同一本書會合併成一筆，並列出每個平台、每個館的連結與借閱狀態。
 
@@ -23,7 +23,7 @@
 
 ## 安裝
 
-需要 macOS、[uv](https://docs.astral.sh/uv/)，以及 [Hermes Agent](https://hermes-agent.nousresearch.com) 或其他 MCP client。
+需要 macOS 或 Windows 10/11 x64、[uv](https://docs.astral.sh/uv/)，以及 [Hermes Agent](https://hermes-agent.nousresearch.com) 或其他 MCP client。
 
 ```bash
 git clone https://github.com/lunkerchen/tw-ebook-mcp.git
@@ -40,6 +40,20 @@ cd tw-ebook-mcp
 ```
 
 這樣裝好後，其他四個平台照常可用；HyRead 會在 `errors` 回報「HyRead 未啟用：未安裝 Camoufox 瀏覽器」。
+
+### Windows
+
+在 PowerShell 執行：
+
+```powershell
+git clone https://github.com/lunkerchen/tw-ebook-mcp.git
+cd tw-ebook-mcp
+powershell -ExecutionPolicy Bypass -File install.ps1
+```
+
+不需要 HyRead 時加 `-NoHyread`。`install.ps1` 做的事跟 `install.sh` 相同。電腦上沒有 Hermes 時，它會印出一段 MCP 設定，貼進 MCP client 的設定檔即可（例如 Claude Desktop 的 `claude_desktop_config.json`）。
+
+Windows 的 Python 路徑是 `.venv\Scripts\python.exe`，不是 `.venv/bin/python`。
 
 ### 其他 MCP client
 
@@ -257,7 +271,7 @@ MCP client
 - Pubu 沒有公開的合作館清單，目前只收文化部入口頁列出的 5 館。
 - HyRead 統合入口一次最多 30 館。其他鄉鎮館只能用 `hyread_search_all_libraries` 查。
 - Camoufox 的持久 profile 同時只能被一個程序使用。
-- 只在 macOS 測試過。
+- 在 macOS 上實際使用過；Windows 由 GitHub Actions 驗證安裝、離線測試和 Camoufox 啟動，沒有在 Windows 上實際查過 HyRead。
 
 ## 開發
 
@@ -271,7 +285,8 @@ tw-ebook-mcp/
 ├── tests/、test_server.py     離線測試（不連網）
 ├── scripts/verify            執行所有離線測試；--live <平台> 連線實測一次
 ├── scripts/bench             連續查 5 個關鍵字量速度
-└── install.sh
+├── install.sh                macOS 安裝
+└── install.ps1               Windows 安裝
 ```
 
 ```bash
