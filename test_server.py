@@ -18,7 +18,7 @@ LIB = """<a href="/bookDetail.jsp?id=9">首頁推薦書</a>
 <h6 class="owl-title"><a href="/bookDetail.jsp?id=3">書名乙</a></h6>
 </div>"""
 books = hyread._parse_results(LIB, "https://tpml.ebook.hyread.com.tw")
-assert books == [{"title": "書名乙", "url": "https://tpml.ebook.hyread.com.tw/bookDetail.jsp?id=3"}], books
+assert books == [{"title": "書名乙", "url": "https://tpml.ebook.hyread.com.tw/bookDetail.jsp?id=3", "isbn": None}], books
 
 LIB_DETAIL = """<h1></h1><h3>書名丙</h3><p class="note">作者：某人著</p><p class="note">出版年：2019</p>
 <p class="note">出版社：某社</p><p class="note">ISBN：978</p>
@@ -44,7 +44,7 @@ assert hyread._parse_results(COVER_FIRST, "https://one.ebook.hyread.com.tw")[0][
 for html in ('<a href="/bookDetail.jsp?id=6"><img alt="封面"><div class="format"><span>EPUB</span></div></a>'
              '<a href="/bookDetail.jsp?id=6">光</a>',
              '<a href="/bookDetail.jsp?id=6">光</a><a href="/bookDetail.jsp?id=6"><img alt="封面"></a>'):
-    assert hyread._parse_results(html, "https://x") == [{"title": "光", "url": "https://x/bookDetail.jsp?id=6"}], html  # 單字書名；格式標籤不是書名
+    assert hyread._parse_results(html, "https://x") == [{"title": "光", "url": "https://x/bookDetail.jsp?id=6", "isbn": None}], html  # 單字書名；格式標籤不是書名
 assert hyread._parse_results('<a href="/bookDetail.jsp?id=7"><img alt="#"></a><a href="/bookDetail.jsp?id=7">-</a>', "https://x") == []
 
 assert hyread._hyread_host("https://tpml.ebook.hyread.com.tw/bookDetail.jsp?id=3") == "tpml.ebook.hyread.com.tw"
