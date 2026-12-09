@@ -138,11 +138,21 @@ def _text(el) -> str:
     return " ".join(el.get_text(" ", strip=True).split()) if el else ""
 
 
+def _cover_isbn(src: str):
+    """封面檔名是 <書 id><ISBN13><時間>.jpg：取 978/979 開頭、檢查碼正確的 13 碼，否則 None。"""
+    for m in re.finditer(r"(?=(97[89]\d{10}))", src.rsplit("/", 1)[-1]):
+        d = m.group(1)
+        if sum(int(c) * (3 if i % 2 else 1) for i, c in enumerate(d)) % 10 == 0:
+            return d
+    return None
+
+
 def _parse_results(html: str, base: str) -> list:
-    """Parse a HyRead searchList page: books with title + detail URL."""
+    """Parse a HyRead searchList page: books with title, detail URL and ISBN (from the cover file name)."""
     soup = BeautifulSoup(html, "html.parser")
     titled = set()
     books = {}  # url → title；同一本書有封面與書名兩個連結，同名不同版本則是不同 url
+    isbns = {}
     # 分館結果頁的清單在 #searchbooklist（頁面其他區塊也有書籍連結）；one.ebook 沒有這個容器
     for a in (soup.select_one("#searchbooklist") or soup).select("a[href*='bookDetail.jsp']"):
         url = urljoin(base + "/", a.get("href", ""))
@@ -151,12 +161,14 @@ def _parse_results(html: str, base: str) -> list:
         name = a.select_one(".book-title") or (None if img else a)
         title = _text(name)
         alt = (img.get("alt") or "").strip() if img else ""
+        if img and _cover_isbn(img.get("src") or ""):
+            isbns[url] = _cover_isbn(img.get("src"))
         if title not in ("", "#", "-") and url not in titled:  # 書名文字優先於封面 alt
             books[url] = title
             titled.add(url)
         elif alt not in ("", "#", "-"):
             books.setdefault(url, alt)
-    return [{"title": t, "url": u} for u, t in books.items()]
+    return [{"title": t, "url": u, "isbn": isbns.get(u)} for u, t in books.items()]
 
 
 def _parse_detail(html: str, url: str) -> dict:
@@ -429,5 +441,5 @@ async def search(keyword: str, max_results: int) -> dict:
     if r.get("error"):  # 失敗不可變成 0 筆
         return {"books": [], "errors": [{"library": "HyRead", "error": r["error"]}]}
     books = [{"platform": "hyread", "library": "HyRead One（30 館）", "title": b["title"], "author": None,
-              "publisher": None, "isbn": None, "url": b["url"], "status": None} for b in r["books"]]
+              "publisher": None, "isbn": b.get("isbn"), "url": b["url"], "status": None} for b in r["books"]]
     return {"books": books, "errors": []}
