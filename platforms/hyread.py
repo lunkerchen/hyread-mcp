@@ -147,6 +147,9 @@ def _cover_isbn(src: str):
     return None
 
 
+_NOT_THE_BOOK = ("說書", "有聲書", "試讀")  # 這些封面帶的是原書 ISBN，但內容不是原書：不取 ISBN，免得併進原書
+
+
 def _parse_results(html: str, base: str) -> list:
     """Parse a HyRead searchList page: books with title, detail URL and ISBN (from the cover file name)."""
     soup = BeautifulSoup(html, "html.parser")
@@ -168,7 +171,8 @@ def _parse_results(html: str, base: str) -> list:
             titled.add(url)
         elif alt not in ("", "#", "-"):
             books.setdefault(url, alt)
-    return [{"title": t, "url": u, "isbn": isbns.get(u)} for u, t in books.items()]
+    return [{"title": t, "url": u, "isbn": None if any(w in t for w in _NOT_THE_BOOK) else isbns.get(u)}
+            for u, t in books.items()]
 
 
 def _parse_detail(html: str, url: str) -> dict:
