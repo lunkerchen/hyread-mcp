@@ -188,6 +188,44 @@ r = asyncio.run(tool(server.hyread_book_detail)("https://tpml.ebook.hyread.com.t
 assert r.get("rate_limited") and r["error"], r
 hyread._blocked_until = 0
 
+# 導覽失敗（斷線、逾時、HTTP 錯誤頁）要回報錯誤，不可當成正常頁面
+class FailPage(FakePage):
+    def __init__(self, result, responses=(), html="<html><head></head><body></body></html>"):
+        super().__init__(responses); self.result, self.html = result, html
+    async def goto(self, *a, **k):
+        self.gotos += 1
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+    async def content(self): return self.html
+    async def wait_for_function(self, *a, **k): pass
+    async def wait_for_timeout(self, *a): self.html = RESULT  # 等一輪後挑戰通過
+    async def wait_for_load_state(self, *a, **k): pass
+
+class Resp503(Resp):
+    status = 503
+
+for result, want in ((RuntimeError("NS_ERROR_UNKNOWN_HOST\nCall log:"), "NS_ERROR_UNKNOWN_HOST"), (Resp503(), "HTTP 503")):
+    hyread._new_page = lambda: _fake(FailPage(result))
+    r = asyncio.run(tool(server.hyread_session_status)())
+    assert r["ok"] is False and r["cf_clearance"] is False and r["error"] == f"開頁失敗：{want}", r
+    for host in ("tpml", "one"):
+        r = asyncio.run(tool(server.hyread_book_detail)(f"https://{host}.ebook.hyread.com.tw/bookDetail.jsp?id=3"))
+        assert want in r.get("error", "") and "title" not in r, r
+    # 搜尋途中重開首頁失敗：換新分頁重試一次；仍失敗就回報，不可拋出工具外
+    pages = [FailPage(result, [(403, "", CHALLENGE)]), FailPage(Resp(), [(200, "", RESULT)])]
+    hyread._one_page, hyread._new_page = None, lambda: _fake(pages.pop(0))
+    r = asyncio.run(tool(server.hyread_search)("x"))
+    assert r.get("count") == 1, r
+    hyread._one_page, hyread._new_page = None, lambda: _fake(FailPage(result, [(403, "", CHALLENGE)]))
+    r = asyncio.run(tool(server.hyread_search)("x"))
+    assert want in r.get("error", "") and r["cf_blocked"] is False and "count" not in r, r
+hyread._one_page = None
+# goto 逾時但停在挑戰頁、403 挑戰頁、挑戰重載中讀不到內容：照舊等挑戰通過，不算失敗
+for result in (RuntimeError("Timeout 45000ms exceeded"), Resp()):
+    for html in (CHALLENGE, ""):
+        assert asyncio.run(real_open(FailPage(result, html=html), "https://one.ebook.hyread.com.tw/")) == RESULT
+
 hyread._new_page = lambda: _fake(FakePage())
 hyread._sync_mylibs = lambda *a: _fake(None)
 hyread._open = lambda *a, **k: _fake(CHALLENGE)

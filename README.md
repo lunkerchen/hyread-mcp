@@ -260,6 +260,7 @@ MCP client
 |------|-----------|
 | `errors` 出現「HyRead 限流中（Cloudflare 1015），約 N 分鐘後恢復」 | 這個 IP 短時間送太多請求給 HyRead。等到時間過了再查；期間程式不會再送 HyRead 請求，重試只會延長封鎖。其他平台不受影響。 |
 | `errors` 出現「Cloudflare 驗證未通過」 | Camoufox 沒通過挑戰。過幾分鐘再試。 |
+| HyRead 出現「開頁失敗：…」 | 斷線、逾時或網站回 HTTP 錯誤，原因寫在冒號後。確認網路後再試。 |
 | Pubu 各館 `ReadTimeout` | Pubu 伺服器回應太慢或暫時故障。其他平台結果仍有效。 |
 | HyRead 回報「HyRead 未啟用」 | 用 `--no-hyread` 安裝，或 Camoufox 瀏覽器不存在。重跑 `./install.sh`。 |
 | `ModuleNotFoundError` | MCP 設定的 `command` 要指向 `.venv/bin/python`，不是系統 Python。 |

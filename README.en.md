@@ -260,6 +260,7 @@ MCP client
 |---------|---------------|
 | `errors` says "HyRead 限流中（Cloudflare 1015），約 N 分鐘後恢復" | This IP sent HyRead too many requests. Wait the stated time. Until then no HyRead requests are sent, because retrying only extends the block. Other platforms are not affected. |
 | `errors` says "Cloudflare 驗證未通過" | Camoufox did not pass the challenge. Try again in a few minutes. |
+| HyRead says "開頁失敗：…" | The page did not open: no connection, a timeout, or an HTTP error, named after the colon. Check your network and try again. |
 | `ReadTimeout` for every Pubu library | Pubu is slow or down. Results from other platforms are still valid. |
 | HyRead reports "HyRead 未啟用" | Installed with `--no-hyread`, or the Camoufox browser is missing. Run `./install.sh` again. |
 | `ModuleNotFoundError` | The MCP `command` must point to `.venv/bin/python`, not the system Python. |

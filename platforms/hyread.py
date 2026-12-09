@@ -70,6 +70,10 @@ class RateLimited(Exception):
     """Cloudflare 1015：這個 IP 被 HyRead 限流。重試無效，只能等。"""
 
 
+class OpenFailed(Exception):
+    """開頁失敗（斷線、逾時、HTTP 錯誤頁）。拋出而不回傳內容，呼叫者才不會把空白頁當成正常頁面。"""
+
+
 def _check_blocked():
     wait = _blocked_until - time.time()
     if wait > 0:
@@ -106,16 +110,20 @@ async def _new_page():
 
 
 async def _open(page, url: str, challenge_timeout_ms: int = 30000) -> str:
-    """開頁；遇 Cloudflare 受管挑戰時等 Camoufox 自動通過（實測約 10 秒）。限流時拋 RateLimited。"""
+    """開頁；遇 Cloudflare 受管挑戰時等 Camoufox 自動通過（實測約 10 秒）。限流時拋 RateLimited，開頁失敗拋 OpenFailed。"""
     _check_blocked()
-    resp = None
+    resp, failure = None, ""
     try:
         resp = await page.goto(url, wait_until="domcontentloaded", timeout=45000)
-    except Exception:
-        pass  # 回傳當前內容讓呼叫者判斷（可能是挑戰頁）
+    except Exception as e:  # 可能只是停在挑戰頁，先看內容再決定
+        failure = str(e).split("\n")[0][:80] or type(e).__name__  # 第二行起是 Playwright 的 call log
     html = await _content(page)
     if resp is not None:
         _note_rate_limit(resp.status, html, (await resp.all_headers()).get("retry-after", ""))
+        if resp.status >= 400:  # 挑戰頁本身是 403，下面另外排除
+            failure = f"HTTP {resp.status}"
+    if failure and html and not _is_challenged(html):  # 空字串是正在重載，照舊往下等
+        raise OpenFailed(f"開頁失敗：{failure}")
     if not html or _is_challenged(html):
         html = await _poll_for(page, lambda p, h: h and not _is_challenged(h), timeout_ms=challenge_timeout_ms)
         try:  # 挑戰通過後會重新載入，等新頁面解析完再讀
@@ -124,6 +132,8 @@ async def _open(page, url: str, challenge_timeout_ms: int = 30000) -> str:
         except Exception:
             pass
         _note_rate_limit(0, html)  # 挑戰通過後可能落在 1015 限流頁
+        if not html:
+            raise OpenFailed(f"開頁失敗：{failure or '頁面沒有內容'}")
     return html
 
 
@@ -304,6 +314,10 @@ async def hyread_search(keyword: str, max_results: int = 20) -> dict:
             try:
                 page = await _one()
                 status, retry, html = await page.evaluate(_POST_JS, {"keyword": keyword, "lib": "#".join(libids.values())})
+                _note_rate_limit(status, html, retry)
+                if status != 200 or _is_challenged(html):  # 挑戰過期：重開首頁讓 Camoufox 重過，再送一次
+                    await _open(page, BASE_URL + "/")
+                    continue
             except RateLimited:
                 raise
             except Exception as e:  # 分頁或瀏覽器掛了：丟掉常駐分頁重來一次
@@ -318,10 +332,6 @@ async def hyread_search(keyword: str, max_results: int = 20) -> dict:
                 _one_page = None
                 if attempt:
                     return {"keyword": keyword, "error": f"查詢失敗：{str(e)[:80]}", "cf_blocked": False}
-                continue
-            _note_rate_limit(status, html, retry)
-            if status != 200 or _is_challenged(html):  # 挑戰過期：重開首頁讓 Camoufox 重過，再送一次
-                await _open(page, BASE_URL + "/")
                 continue
             books = _parse_results(html, BASE_URL)
             listing = BeautifulSoup(html, "html.parser").select_one(".bookList")  # 結果與「查無結果」都在這個區塊
@@ -417,6 +427,8 @@ async def hyread_book_detail(url: str) -> dict:
         return {**_parse_detail(html, url), "cf_blocked": _is_challenged(html)}
     except RateLimited as e:
         return {"url": url, "error": str(e), "cf_blocked": True, "rate_limited": True}
+    except OpenFailed as e:
+        return {"url": url, "error": str(e), "cf_blocked": False}
     finally:
         await page.close()
 
@@ -433,6 +445,8 @@ async def hyread_session_status() -> dict:
         }
     except RateLimited as e:
         return {"ok": False, "cf_clearance": False, "error": str(e), "rate_limited": True}
+    except OpenFailed as e:
+        return {"ok": False, "cf_clearance": False, "error": str(e)}
     finally:
         await page.close()
 
