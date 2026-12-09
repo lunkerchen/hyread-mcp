@@ -138,13 +138,15 @@ def _text(el) -> str:
     return " ".join(el.get_text(" ", strip=True).split()) if el else ""
 
 
-def _cover_isbn(src: str):
-    """封面檔名是 <書 id><ISBN13><時間>.jpg：取 978/979 開頭、檢查碼正確的 13 碼，否則 None。"""
-    for m in re.finditer(r"(?=(97[89]\d{10}))", src.rsplit("/", 1)[-1]):
-        d = m.group(1)
-        if sum(int(c) * (3 if i % 2 else 1) for i, c in enumerate(d)) % 10 == 0:
-            return d
-    return None
+def _cover_isbn(src: str, url: str):
+    """封面檔名是 <書 id><ISBN13><時間>.jpg：去掉書 id 後的 13 碼要 978/979 開頭、檢查碼正確，否則 None。"""
+    m = re.search(r"[?&]id=(\d+)", url)
+    name = src.rsplit("/", 1)[-1]
+    if not m or not name.startswith(m.group(1)):
+        return None
+    d = name[len(m.group(1)):][:13]  # 不在檔名裡搜尋：書 id 含 978/979 時會跨 id 湊出假 ISBN
+    ok = len(d) == 13 and d.isdigit() and d[:3] in ("978", "979")
+    return d if ok and sum(int(c) * (3 if i % 2 else 1) for i, c in enumerate(d)) % 10 == 0 else None
 
 
 _NOT_THE_BOOK = ("說書", "有聲書", "試讀")  # 這些封面帶的是原書 ISBN，但內容不是原書：不取 ISBN，免得併進原書
@@ -164,8 +166,8 @@ def _parse_results(html: str, base: str) -> list:
         name = a.select_one(".book-title") or (None if img else a)
         title = _text(name)
         alt = (img.get("alt") or "").strip() if img else ""
-        if img and _cover_isbn(img.get("src") or ""):
-            isbns[url] = _cover_isbn(img.get("src"))
+        if img and _cover_isbn(img.get("src") or "", url):
+            isbns[url] = _cover_isbn(img.get("src"), url)
         if title not in ("", "#", "-") and url not in titled:  # 書名文字優先於封面 alt
             books[url] = title
             titled.add(url)

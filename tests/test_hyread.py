@@ -1,5 +1,5 @@
 """HyRead 結果頁解析：封面檔名帶 ISBN（/bookcover/<id><ISBN13><時間>.jpg）。"""
-from platforms.hyread import _parse_results
+from platforms.hyread import _cover_isbn, _parse_results
 
 HTML = """<div class="bookList"><ul>
 <li><a href="/bookDetail.jsp?id=124806"><div class="bookCover">
@@ -17,4 +17,7 @@ books = {b["title"]: b for b in _parse_results(HTML, "https://one.ebook.hyread.c
 assert books["被討厭的勇氣:人生幸福的行動指南, 二部曲完結篇"].get("isbn") == "9789861372273", books
 assert books["檢查碼錯的書"].get("isbn") is None, books  # 檢查碼不對就不當 ISBN
 assert books["被討厭的勇氣(說書)[有聲書]:自我啟發之父「阿德勒」的教導"].get("isbn") is None, books  # 說書帶原書 ISBN，不可併進原書
+# 書 id 含 978 時，不可跨 id 與 ISBN 湊出檢查碼也對的假 ISBN（Codex review）
+assert _cover_isbn("https://x/bookcover/109788978986137227320172807080919.jpg",
+                   "https://x/bookDetail.jsp?id=109788") == "9789861372273"
 print("test_hyread ok")
