@@ -1,6 +1,18 @@
 """純函式自我檢查：python test_server.py（不開瀏覽器、不連網）。"""
+import tempfile
+from pathlib import Path
+
 import server
 from platforms import hyread
+
+hyread.BLOCK_FILE = Path(tempfile.mkdtemp()) / "blocked_until"  # 不碰真正的 ~/.hermes 狀態檔
+hyread.MIN_INTERVAL = 0  # 間隔另外測
+
+
+def unblock():
+    hyread._blocked_until = 0
+    hyread.BLOCK_FILE.unlink(missing_ok=True)
+
 
 ONE = """<ul>
 <li><a href="/bookDetail.jsp?id=1"><div class="bookCover"><img alt="書名甲"><div class="format"><span>EPUB</span><span>PDF</span></div></div>
@@ -106,7 +118,7 @@ def run_search(*pages):
     hyread._open = lambda page, url, **k: (opened.append(url), _fake("<html></html>"))[1]
     return asyncio.run(tool(server.hyread_search)("x")), len(opened)
 
-hyread._blocked_until = 0
+unblock()
 page = FakePage([(200, "", RESULT)])
 r, _ = run_search(page)
 want = "#".join(hyread._load_libids().values())
@@ -156,6 +168,9 @@ assert r.get("rate_limited") and "56 分鐘" in r["error"] and "count" not in r,
 hyread._one_page = page
 r = asyncio.run(tool(server.hyread_search)("y"))
 assert r.get("rate_limited") and page.posts == 1, (r, page.posts)
+hyread._blocked_until = 0  # 另一個 MCP 程序（或重啟後）記憶體裡沒有封鎖：仍要從檔案讀到，不可送請求
+r = asyncio.run(tool(server.hyread_search)("z"))
+assert r.get("rate_limited") and "56 分鐘" in r["error"] and page.posts == 1, (r, page.posts)
 p2 = FakePage()
 try:
     asyncio.run(real_open(p2, "https://tpml.ebook.hyread.com.tw/"))
@@ -177,7 +192,8 @@ class ReloadPage(FakePage):
     async def wait_for_timeout(self, *a): pass
     async def wait_for_load_state(self, *a, **k): pass
 
-hyread._blocked_until, hyread._content = 0, (lambda page: page.content())
+unblock()
+hyread._content = lambda page: page.content()
 try:
     asyncio.run(real_open(ReloadPage(), "https://one.ebook.hyread.com.tw/"))
     raise AssertionError("重載後的 1015 頁應拋 RateLimited")
@@ -186,7 +202,34 @@ except hyread.RateLimited:
 
 r = asyncio.run(tool(server.hyread_book_detail)("https://tpml.ebook.hyread.com.tw/bookDetail.jsp?id=3"))
 assert r.get("rate_limited") and r["error"], r
-hyread._blocked_until = 0
+unblock()
+
+# 請求間隔：併發的請求各自排隊，相隔至少 MIN_INTERVAL
+import time
+hyread.MIN_INTERVAL, hyread._next_slot = 0.05, 0
+async def paced():
+    stamps = []
+    async def one():
+        await hyread._pace(); stamps.append(time.monotonic())
+    await asyncio.gather(one(), one(), one())
+    return sorted(stamps)
+s = asyncio.run(paced())
+assert all(b - a >= 0.045 for a, b in zip(s, s[1:])), s
+hyread.MIN_INTERVAL = 0
+
+# HyRead 的圖片、字型、CSS 不載入（每張都算進 Cloudflare 限流次數），文件與腳本照常
+class Route:
+    def __init__(self, kind): self.request, self.done = type("R", (), {"resource_type": kind})(), None
+    async def abort(self): self.done = "abort"
+    async def continue_(self): self.done = "continue"
+for kind, want in [("image", "abort"), ("font", "abort"), ("stylesheet", "abort"), ("document", "continue"),
+                   ("script", "continue"), ("xhr", "continue")]:
+    rt = Route(kind); asyncio.run(hyread._skip_assets(rt))
+    assert rt.done == want, (kind, rt.done)
+assert hyread._HYREAD_HOSTS.match("https://tpml.ebook.hyread.com.tw/x.jpg")
+assert hyread._HYREAD_HOSTS.match("https://one.ebook.hyread.com.tw/")
+assert not hyread._HYREAD_HOSTS.match("https://challenges.cloudflare.com/x")
+assert not hyread._HYREAD_HOSTS.match("https://evil.com/?https://one.ebook.hyread.com.tw/")
 
 hyread._new_page = lambda: _fake(FakePage())
 hyread._sync_mylibs = lambda *a: _fake(None)

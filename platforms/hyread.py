@@ -15,6 +15,13 @@ from bs4 import BeautifulSoup
 
 BASE_URL = "https://one.ebook.hyread.com.tw"
 PROFILE_DIR = str(Path.home() / ".hermes" / "hyread-mcp" / "camoufox-profile")
+# 限流解除時間寫檔：每個 MCP client 各跑一個程序，只存記憶體的話其他程序或重啟後的程序會繼續送請求、延長封鎖
+BLOCK_FILE = Path.home() / ".hermes" / "hyread-mcp" / "blocked_until"
+MIN_INTERVAL = 3.0  # 秒：兩次 HyRead 請求（導覽、搜尋 POST、重載）的最小間隔
+# 不載入 HyRead 的圖片、字型、CSS：首頁一次載入約 156 張圖（2026-12-09 實測），全部算進 Cloudflare 限流次數。
+# 只擋 hyread.com.tw，Cloudflare 挑戰的資源照常載入；不用 Camoufox block_images（它警告會洩漏指紋）
+_HYREAD_HOSTS = re.compile(r"^https://([^/]+\.)?hyread\.com\.tw/")
+_SKIP_TYPES = {"image", "font", "stylesheet", "media"}
 
 # 全台公共圖書館 HyRead 子網域（社群 Library00.txt + 名稱對照）
 LIBRARIES = [
@@ -39,7 +46,8 @@ _browser_state = None  # (AsyncCamoufox, context) — keep the context manager a
 _browser_lock = asyncio.Lock()
 _one_lock = asyncio.Lock()  # 併發搜尋不可各自開常駐分頁（外洩分頁、同時導覽同一頁）
 _one_page = None  # 常駐在 HyRead One 首頁的分頁：搜尋在頁內 POST，不必每次開頁、過挑戰
-_blocked_until = 0.0  # Cloudflare 1015 限流到何時（epoch 秒）；期間不再送請求，免得延長封鎖
+_blocked_until = 0.0  # Cloudflare 1015 限流到何時（epoch 秒）；期間不再送請求，免得延長封鎖。與 BLOCK_FILE 取較晚者
+_next_slot = 0.0  # 下一個請求最早可送出的時間（monotonic 秒）
 
 
 IDLE_CLOSE = 600  # 秒：最後一次使用後閒置這麼久就關掉 Camoufox（常駐約 1–1.5 GB）；下次 HyRead 搜尋多約 5 秒重開
@@ -70,8 +78,15 @@ class RateLimited(Exception):
     """Cloudflare 1015：這個 IP 被 HyRead 限流。重試無效，只能等。"""
 
 
+def _file_blocked_until() -> float:
+    try:
+        return float(BLOCK_FILE.read_text())
+    except (OSError, ValueError):  # 沒有檔案或寫到一半
+        return 0.0
+
+
 def _check_blocked():
-    wait = _blocked_until - time.time()
+    wait = max(_blocked_until, _file_blocked_until()) - time.time()
     if wait > 0:
         raise RateLimited(f"HyRead 限流中（Cloudflare 1015），約 {math.ceil(wait / 60)} 分鐘後恢復")
 
@@ -81,7 +96,29 @@ def _note_rate_limit(status: int, html: str, retry_after: str = "") -> None:
     global _blocked_until
     if status == 429 or "error code: 1015" in html.lower() or "used Cloudflare to restrict access" in html:
         _blocked_until = time.time() + (int(retry_after) if str(retry_after).isdigit() else 600)
+        try:
+            BLOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
+            BLOCK_FILE.write_text(str(_blocked_until))
+        except OSError:
+            pass  # 寫不進檔案仍有記憶體裡的封鎖
         _check_blocked()
+
+
+async def _pace() -> None:
+    """送出 HyRead 請求前呼叫：限流中就拋 RateLimited，否則等到與上一個請求至少相隔 MIN_INTERVAL。
+
+    shortcut: 間隔只在同一程序內生效（Windows 沒有 fcntl 做跨程序檔案鎖）；多個 client 同時重度使用仍可能被限流時再改成跨程序。
+    """
+    global _next_slot
+    _check_blocked()
+    now = time.monotonic()
+    slot, _next_slot = max(now, _next_slot), max(now, _next_slot) + MIN_INTERVAL  # 先佔位再睡，併發呼叫各拿不同時段
+    await asyncio.sleep(slot - now)
+    _check_blocked()  # 等待期間可能有別的請求撞到限流
+
+
+async def _skip_assets(route) -> None:
+    await (route.abort() if route.request.resource_type in _SKIP_TYPES else route.continue_())
 
 
 async def _new_page():
@@ -101,13 +138,15 @@ async def _new_page():
         from camoufox.async_api import AsyncCamoufox  # 延遲 import：未安裝時不影響其他平台
 
         cmfx = AsyncCamoufox(headless=True, persistent_context=True, user_data_dir=PROFILE_DIR)
-        _browser_state = (cmfx, await cmfx.__aenter__())
+        ctx = await cmfx.__aenter__()
+        await ctx.route(_HYREAD_HOSTS, _skip_assets)
+        _browser_state = (cmfx, ctx)
         return await _browser_state[1].new_page()
 
 
 async def _open(page, url: str, challenge_timeout_ms: int = 30000) -> str:
     """開頁；遇 Cloudflare 受管挑戰時等 Camoufox 自動通過（實測約 10 秒）。限流時拋 RateLimited。"""
-    _check_blocked()
+    await _pace()
     resp = None
     try:
         resp = await page.goto(url, wait_until="domcontentloaded", timeout=45000)
@@ -303,6 +342,7 @@ async def hyread_search(keyword: str, max_results: int = 20) -> dict:
         for attempt in range(2):
             try:
                 page = await _one()
+                await _pace()
                 status, retry, html = await page.evaluate(_POST_JS, {"keyword": keyword, "lib": "#".join(libids.values())})
             except RateLimited:
                 raise
@@ -361,6 +401,7 @@ async def hyread_search_all_libraries(keyword: str, max_results: int = 3) -> dic
                     if attempt or _parse_results(await _content(page), base):
                         break
                     # 清單 ajax 偶爾回空（總筆數有、清單沒有），重載一次
+                    await _pace()
                     await page.reload(wait_until="domcontentloaded", timeout=45000)
             html = await _content(page)
             total = re.search(r"""id=["']totalpage["'][^>]*>\s*(\d+)""", html)
