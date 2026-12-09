@@ -251,7 +251,7 @@ MCP client
 
 - **HTTP platforms**: shared long-lived connections, up to 20 libraries at once per platform. Connection errors and 5xx are retried up to 2 times. Read timeouts are not retried: the server got the request and is only slow.
 - **Pubu**: one connection per library that keeps its library session, so later searches send 1 request each. An expired session is bound again once.
-- **HyRead**: the site is behind Cloudflare, so [Camoufox](https://github.com/daijro/camoufox) (an anti-detection headless Firefox) keeps one tab on the HyRead One home page and submits the search form from that tab. The `mylibs` cookie decides which libraries are searched. The code writes that cookie directly instead of calling the site's per-library API, because a dozen calls in a row trigger a rate limit.
+- **HyRead**: the site is behind Cloudflare, so [Camoufox](https://github.com/daijro/camoufox) (an anti-detection headless Firefox) keeps one tab on the HyRead One home page and submits the search form from that tab. The `mylibs` cookie decides which libraries are searched. The code writes that cookie directly instead of calling the site's per-library API, because a dozen calls in a row trigger a rate limit. To send fewer requests, HyRead images, fonts and CSS are not loaded, and requests are at least 3 seconds apart. After a rate limit, the end time is written to `~/.hermes/hyread-mcp/blocked_until`, and every MCP process on the computer waits until then.
 - **Errors**: a failed platform or library only goes into `errors`; the other results still return. Timeouts, blocks and unknown pages are never reported as "no results".
 
 ## Troubleshooting

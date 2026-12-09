@@ -251,7 +251,7 @@ MCP client
 
 - **HTTP 平台**：共用常駐連線，每平台同時查最多 20 館。連線錯誤和 5xx 最多重試 2 次；讀取逾時不重試，因為伺服器已收到請求，只是回得慢。
 - **Pubu**：每館各自一個連線並保留綁館狀態，之後每次搜尋只送 1 個請求。綁館狀態過期時會自動重綁一次。
-- **HyRead**：網站在 Cloudflare 後面，所以用 [Camoufox](https://github.com/daijro/camoufox)（反偵測 Firefox，headless）開一個分頁停在 HyRead One 首頁，搜尋時在分頁裡直接送出表單。要查哪些館由 `mylibs` cookie 決定，程式會直接寫入這個 cookie，不逐館呼叫網站的選館 API，因為連續呼叫十幾次就會被限流。
+- **HyRead**：網站在 Cloudflare 後面，所以用 [Camoufox](https://github.com/daijro/camoufox)（反偵測 Firefox，headless）開一個分頁停在 HyRead One 首頁，搜尋時在分頁裡直接送出表單。要查哪些館由 `mylibs` cookie 決定，程式會直接寫入這個 cookie，不逐館呼叫網站的選館 API，因為連續呼叫十幾次就會被限流。為了少送請求，HyRead 的圖片、字型、CSS 一律不載入，每次請求至少間隔 3 秒；被限流後解除時間寫在 `~/.hermes/hyread-mcp/blocked_until`，同一台電腦上的每個 MCP 程序都會等到這個時間才再送請求。
 - **錯誤**：任一平台或館失敗只會列進 `errors`，其他結果照常回傳。逾時、被擋、看不懂的頁面都不會被當成「查無」。
 
 ## 疑難排解
